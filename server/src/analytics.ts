@@ -210,7 +210,8 @@ export function buildAnalytics(db: DB, settings: Settings, today: string = today
   const label = lbsPerWeek == null ? 'holding' : lbsPerWeek < -0.05 ? 'losing' : lbsPerWeek > 0.05 ? 'gaining' : 'holding';
 
   // ── empirical TDEE with an honest ± range ────────────────────────────────
-  const winDates = lastNDates(today, windowDays);
+  // Today's food log is still open, so it is not a day's intake yet: the window ends yesterday.
+  const winDates = lastNDates(addDays(today, -1), windowDays);
   const loggedInWin = winDates.filter((d) => intake.has(d));
   const avgIntakeWin = loggedInWin.length ? round(loggedInWin.reduce((s, d) => s + (intake.get(d) ?? 0), 0) / loggedInWin.length) : null;
   let tdee: number | null = null;
@@ -288,16 +289,20 @@ export function buildAnalytics(db: DB, settings: Settings, today: string = today
   // ── adherence ───────────────────────────────────────────────────────────
   const allLogged = [...intake.keys()];
   const daysLogged = allLogged.length;
-  const avgIntakeAll = daysLogged ? round([...intake.values()].reduce((s, v) => s + v, 0) / daysLogged) : null;
+  // Averages and the deficit count closed days only; days_logged and the logging streak include today.
+  const closed = [...intake].filter(([d]) => d < today).map(([, v]) => v);
+  const avgIntakeAll = closed.length ? round(closed.reduce((s, v) => s + v, 0) / closed.length) : null;
   const goal = settings.daily_calorie_goal;
-  const cumulativeDeficit = Math.round([...intake.values()].reduce((s, v) => s + (goal - v), 0));
+  const cumulativeDeficit = Math.round(closed.reduce((s, v) => s + (goal - v), 0));
   let loggingStreak = 0;
   for (let i = 0; ; i++) {
     if (intake.has(addDays(today, -i))) loggingStreak++;
     else break;
   }
   let underGoalStreak = 0;
-  for (let i = 0; ; i++) {
+  // Today cannot count as under goal until it is over, but going over already ends the streak.
+  const overToday = (intake.get(today) ?? 0) > goal;
+  for (let i = 1; !overToday; i++) {
     const d = addDays(today, -i);
     if (intake.has(d) && (intake.get(d) ?? 0) <= goal) underGoalStreak++;
     else break;

@@ -80,7 +80,7 @@ test('rate needs 3 weigh-ins; TDEE needs 14 logged days AND 4 weigh-ins, with pr
   assert.ok(a.progress && a.progress.weighins_needed === 2);
 
   // 14 logged days + only 3 weigh-ins → needs_more_weighins
-  seedIntake(db, Array.from({ length: 14 }, (_, i) => ({ date: addDaysStr(today, -i), kcal: 1700 })));
+  seedIntake(db, Array.from({ length: 14 }, (_, i) => ({ date: addDaysStr(today, -(i + 1)), kcal: 1700 })));
   seedWeights(db, [{ date: addDaysStr(today, -14), lb: 201 }]);
   a = buildAnalytics(db, getSettings(db), today);
   assert.equal(a.tdee.estimate, null);
@@ -98,7 +98,7 @@ test('full data: TDEE ≈ intake − slope·3500 with a band; projection is clam
     db,
     Array.from({ length: 6 }, (_, i) => ({ date: addDaysStr(today, -7 * (5 - i)), lb: 200 - 0.5 * i })),
   );
-  seedIntake(db, Array.from({ length: 21 }, (_, i) => ({ date: addDaysStr(today, -i), kcal: 1700 })));
+  seedIntake(db, Array.from({ length: 21 }, (_, i) => ({ date: addDaysStr(today, -(i + 1)), kcal: 1700 })));
   setSettings(db, { weight_target_lb: 150 });
   const a = buildAnalytics(db, getSettings(db), today);
   assert.ok(a.tdee.estimate != null && Math.abs(a.tdee.estimate - 1950) < 60, `tdee ${a.tdee.estimate}`);
@@ -115,4 +115,25 @@ test('full data: TDEE ≈ intake − slope·3500 with a band; projection is clam
   const w180 = a.projection[a.projection.length - 1].weight;
   assert.ok(w0 - w90 >= w90 - w180 - 1e-9, 'adaptation slows the pace');
   db.close();
+});
+
+test("today's open food log does not move the intake figures or the under-goal streak", () => {
+  const db = freshDb();
+  const today = todayStr();
+  const goal = getSettings(db).daily_calorie_goal;
+  seedWeights(db, Array.from({ length: 6 }, (_, i) => ({ date: addDaysStr(today, -7 * (5 - i)), lb: 200 - 0.5 * i })));
+  seedIntake(db, Array.from({ length: 21 }, (_, i) => ({ date: addDaysStr(today, -(i + 1)), kcal: goal - 100 })));
+  const before = buildAnalytics(db, getSettings(db), today);
+
+  seedIntake(db, [{ date: today, kcal: 200 }]); // breakfast only
+  const morning = buildAnalytics(db, getSettings(db), today);
+  assert.deepEqual(morning.tdee, before.tdee);
+  assert.equal(morning.adherence.avg_intake, before.adherence.avg_intake);
+  assert.equal(morning.adherence.cumulative_deficit, before.adherence.cumulative_deficit);
+  assert.equal(morning.adherence.under_goal_streak, 21);
+  assert.equal(morning.adherence.logging_streak, 22);
+  assert.equal(morning.adherence.days_logged, 22);
+
+  seedIntake(db, [{ date: today, kcal: goal }]); // now over goal
+  assert.equal(buildAnalytics(db, getSettings(db), today).adherence.under_goal_streak, 0);
 });
