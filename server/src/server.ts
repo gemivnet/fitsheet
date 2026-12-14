@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { BudgetExceededError } from './ai/budget';
+import { corsOptions } from './corsPolicy';
 import type { DB } from './db/index';
 import { aiRouter } from './routes/ai';
 import { analyticsRouter } from './routes/analytics';
@@ -26,9 +27,9 @@ import { workoutsRouter } from './routes/workouts';
 
 export function buildServer(db: DB) {
   const app = express();
-  // Same-origin in production (the server serves the PWA); CORS_ORIGIN can pin it down,
-  // the permissive default keeps Expo dev on another port working.
-  app.use(cors(process.env.CORS_ORIGIN ? { origin: process.env.CORS_ORIGIN } : undefined));
+  // Same-origin in production (the server serves the PWA). Other origins: CORS_ORIGIN if
+  // set, else loopback dev servers only (see corsPolicy.ts for why not `*`).
+  app.use(cors(corsOptions()));
   app.use(express.json({ limit: '5mb' }));
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'fitsheet' }));
