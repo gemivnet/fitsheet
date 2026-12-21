@@ -216,7 +216,9 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
       for (const e of tray) {
         const u = unitTotals(e.item, e.sel);
         const unitG = u.grams > 0 ? u.grams : 100;
-        const grams = Math.round(unitG * e.qty);
+        // 0.1 g, not whole grams: per-100 g is divided by unitG, which a 'light' add-on (x0.5)
+        // makes fractional, so rounding the logged grams moved the logged total
+        const grams = Math.round(unitG * e.qty * 10) / 10;
         await api.foodLog.add({
           date,
           meal_slot: slot,

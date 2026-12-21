@@ -27,11 +27,12 @@ export function per100g(t: PortionTotals, grams: number): Per100g {
   return { kcal_100g: r2(t.kcal * f), protein_100g: r2(t.protein * f), carb_100g: r2(t.carb * f), fat_100g: r2(t.fat * f) };
 }
 
-/** Whole grams to log for an estimated portion, but never 0 for a real one (the server
- * refuses 0 g, so a pinch of salt made "Log all" fail). */
+/** Grams to log for an estimated portion: to 0.1 g, and never 0 for a real one (the server
+ * refuses 0 g, and the app skipped a pinch of salt). Whole grams were too coarse: per-100 g
+ * divided by 1 g for a 1.4 g portion saved an energy density 40% too high with the new food. */
 export function logGrams(g: number): number {
-  const r = Math.round(g);
-  return r > 0 ? r : g > 0 ? 1 : 0;
+  if (!(g > 0)) return 0;
+  return Math.max(0.1, Math.round(g * 10) / 10);
 }
 
 /** An AI-estimated portion → the grams and per-100 g values to log. The per-100 g values are

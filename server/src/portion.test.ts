@@ -13,13 +13,20 @@ const logged = (x: { grams: number; kcal_100g: number; protein_100g: number; car
 };
 
 test('an AI portion logs the calories and macros the AI gave', () => {
-  // a 4.5 g spoon of oil: 40 kcal, 4.5 g fat (whole grams logged: 5 g)
+  // a 4.5 g spoon of oil: 40 kcal, 4.5 g fat
   const oil = portionToLog({ grams: 4.5, kcal: 40, protein_g: 0, carb_g: 0, fat_g: 4.5 });
-  assert.equal(oil.grams, 5);
+  assert.equal(oil.grams, 4.5);
   assert.deepEqual(logged(oil), { kcal: 40, protein: 0, carb: 0, fat: 4.5 });
   // a 600 g plate: 780 kcal, 45 g protein, 81 g carb, 27 g fat
   const plate = portionToLog({ grams: 600, kcal: 780, protein_g: 45, carb_g: 81, fat_g: 27 });
   assert.deepEqual(logged(plate), { kcal: 780, protein: 45, carb: 81, fat: 27 });
+});
+
+test('the per-100 g figure saved with the food is the portion\'s real density', () => {
+  // 1.4 g at 10 kcal is 714 kcal per 100 g; dividing by whole grams (1 g) gave 1000
+  const x = portionToLog({ grams: 1.4, kcal: 10, protein_g: 0, carb_g: 0, fat_g: 1 });
+  assert.ok(Math.abs(x.kcal_100g - 714.29) < 0.01, `kcal_100g ${x.kcal_100g}`);
+  assert.equal(logged(x).kcal, 10);
 });
 
 test('a portion under half a gram still logs (the server refuses 0 g)', () => {
