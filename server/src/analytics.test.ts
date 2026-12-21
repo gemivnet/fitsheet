@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildAnalytics, fitWeightedTrend, recomputeTrend } from './analytics';
+import { buildAnalytics, dayNumber, fitWeightedTrend, recomputeTrend } from './analytics';
 import { openDb, type DB } from './db/index';
 import { migrate } from './db/migrate';
 import { getSettings, setSettings } from './settings';
@@ -136,4 +136,60 @@ test("today's open food log does not move the intake figures or the under-goal s
 
   seedIntake(db, [{ date: today, kcal: goal }]); // now over goal
   assert.equal(buildAnalytics(db, getSettings(db), today).adherence.under_goal_streak, 0);
+});
+
+test('a logging streak is still alive the morning before the first log of the day', () => {
+  const db = freshDb();
+  const today = todayStr();
+  seedIntake(db, Array.from({ length: 5 }, (_, i) => ({ date: addDaysStr(today, -(i + 1)), kcal: 1500 })));
+  // nothing logged today yet: the streak has not been broken, the day is not over
+  assert.equal(buildAnalytics(db, getSettings(db), today).adherence.logging_streak, 5);
+  seedIntake(db, [{ date: today, kcal: 300 }]);
+  assert.equal(buildAnalytics(db, getSettings(db), today).adherence.logging_streak, 6);
+  // a missed day before yesterday still ends it
+  const db2 = freshDb();
+  seedIntake(db2, [{ date: addDaysStr(today, -2), kcal: 1500 }]);
+  assert.equal(buildAnalytics(db2, getSettings(db2), today).adherence.logging_streak, 0);
+  db.close();
+  db2.close();
+});
+
+test('no goal ETA once the trend is already at or below the target', () => {
+  const db = freshDb();
+  const today = todayStr();
+  // still losing ~1 lb/week, but the trend is already under the 190 target
+  seedWeights(db, Array.from({ length: 6 }, (_, i) => ({ date: addDaysStr(today, -7 * (5 - i)), lb: 192 - i })));
+  setSettings(db, { weight_start_lb: 200, weight_target_lb: 190 });
+  const a = buildAnalytics(db, getSettings(db), today);
+  assert.ok(a.goal.remaining != null && a.goal.remaining <= 0, `remaining ${a.goal.remaining}`);
+  assert.ok(a.weight.lbs_per_week != null && a.weight.lbs_per_week < 0);
+  assert.equal(a.goal.eta_weeks, null, 'no negative weeks to go');
+  assert.equal(a.goal.eta_date, null, 'no ETA in the past');
+  assert.equal(a.goal.eta_weeks_low, null);
+  assert.equal(a.goal.eta_weeks_high, null);
+  assert.equal(a.goal.eta_confidence, null);
+  assert.equal(a.goal.pct, 100);
+  db.close();
+});
+
+test('the trend counts calendar days across a DST change (America/Chicago)', () => {
+  const prevTz = process.env.TZ;
+  process.env.TZ = 'America/Chicago';
+  try {
+    // a local-midnight clock makes the spring-forward day 23 hours long
+    assert.equal(dayNumber('2026-03-09') - dayNumber('2026-03-08'), 1);
+    assert.equal(dayNumber('2026-11-02') - dayNumber('2026-11-01'), 1);
+    // exactly -0.2 lb/day through 2026-03-08 at 1800 kcal/day → maintenance exactly 1800 + 0.2·3500
+    const db = freshDb();
+    const days = Array.from({ length: 21 }, (_, i) => addDaysStr('2026-02-27', i));
+    seedWeights(db, days.map((date, i) => ({ date, lb: 200 - 0.2 * i })));
+    seedIntake(db, days.map((date) => ({ date, kcal: 1800 })));
+    const a = buildAnalytics(db, getSettings(db), '2026-03-20');
+    assert.equal(a.weight.lbs_per_week, -1.4);
+    assert.equal(a.tdee.estimate, 2500);
+    db.close();
+  } finally {
+    if (prevTz === undefined) delete process.env.TZ;
+    else process.env.TZ = prevTz;
+  }
 });

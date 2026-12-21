@@ -78,7 +78,14 @@ export function fitWeightedTrend(points: { t: number; y: number }[], at: number,
   return { value: intercept + slope * at, slope, sigmaSlope: Math.sqrt(s2 / Sxx), sigmaResid: Math.sqrt(s2), n };
 }
 
-const dayNum = (s: string): number => parse(s).getTime() / 86_400_000;
+/** Whole calendar days since the epoch for a YYYY-MM-DD day. Built on UTC, not local
+ * midnight: with a local clock the DST days are 23 and 25 hours long, so every weigh-in
+ * after a change sat 1/24 day off and nudged the slope (and the TDEE built on it). */
+export const dayNumber = (s: string): number => {
+  const [y, m, d] = s.split('-').map(Number);
+  return Date.UTC(y, m - 1, d) / 86_400_000;
+};
+const dayNum = dayNumber;
 
 /**
  * Recompute the trend for every weight entry; persist trend_lb. Call after any weight write.
@@ -250,7 +257,9 @@ export function buildAnalytics(db: DB, settings: Settings, today: string = today
   if (start != null && target != null && curTrend != null && start !== target) {
     pct = Math.max(0, Math.min(100, Math.round(((start - curTrend) / (start - target)) * 100)));
   }
-  if (remaining != null && lbsPerWeek != null && lbsPerWeek < 0) {
+  // Already at or past the target: there is nothing left to forecast (a negative
+  // remaining would give negative weeks and an ETA in the past).
+  if (remaining != null && remaining > 0 && lbsPerWeek != null && lbsPerWeek < 0) {
     etaWeeks = round(remaining / -lbsPerWeek, 1);
     etaDate = addDays(today, Math.round(etaWeeks * 7));
     if (lbsPerWeekSigma != null && rateFit) {
@@ -294,8 +303,10 @@ export function buildAnalytics(db: DB, settings: Settings, today: string = today
   const avgIntakeAll = closed.length ? round(closed.reduce((s, v) => s + v, 0) / closed.length) : null;
   const goal = settings.daily_calorie_goal;
   const cumulativeDeficit = Math.round(closed.reduce((s, v) => s + (goal - v), 0));
+  // Today counts once something is logged, but an empty today is not a broken streak yet:
+  // the day is not over, so before the first log the streak runs back from yesterday.
   let loggingStreak = 0;
-  for (let i = 0; ; i++) {
+  for (let i = intake.has(today) ? 0 : 1; ; i++) {
     if (intake.has(addDays(today, -i))) loggingStreak++;
     else break;
   }
