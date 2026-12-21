@@ -87,7 +87,8 @@ export function cycleRouter(db: DB): Router {
     res.json({ ok: true });
   });
 
-  // One-time bulk history import: {entries: [{start, end}]}. All-or-nothing validation;
+  // One-time bulk history import: {entries: [{start, end}]}. All-or-nothing validation
+  // (against the payload itself and against what is already stored);
   // rows whose start_date already exists are skipped, so re-running is harmless.
   r.post('/import', (req, res) => {
     const entries = (req.body as { entries?: unknown })?.entries;
@@ -109,6 +110,14 @@ export function cycleRouter(db: DB): Router {
       }
     }
     const existing = new Set((listCycleEntries(db) as CycleEntryRow[]).map((r) => r.start_date));
+    // The payload was only checked against itself, so a new entry could overlap a period that
+    // is already stored (or start after one still in progress). Check each new one against the
+    // stored rows the same way a single add is checked, before anything is written.
+    for (const e of sorted) {
+      if (existing.has(e.start)) continue;
+      const err = validateEntry(db, { start_date: e.start, end_date: e.end });
+      if (err) return res.status(400).json({ error: `entry starting ${e.start}: ${err}` });
+    }
     const ts = nowIso();
     const ins = db.prepare('INSERT INTO cycle_entries (start_date, end_date, estimated, created_at, updated_at) VALUES (?,?,0,?,?)');
     let imported = 0;

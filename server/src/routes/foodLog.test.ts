@@ -177,6 +177,24 @@ test('a weigh-in on an impossible date is refused', async () => {
   assert.equal((db.prepare("SELECT COUNT(*) AS n FROM weight_entries WHERE entry_date = '2026-13-01'").get() as { n: number }).n, 0);
 });
 
+test('cycle import refuses entries that overlap what is already stored (all or nothing)', async () => {
+  const count = () => (db.prepare('SELECT COUNT(*) AS n FROM cycle_entries').get() as { n: number }).n;
+  assert.equal((await post('/api/cycle', { start_date: '2025-01-10', end_date: '2025-01-14' })).status, 200);
+  const before = count();
+  const r = await post('/api/cycle/import', {
+    entries: [
+      { start: '2024-12-12', end: '2024-12-16' },
+      { start: '2025-01-12', end: '2025-01-16' }, // inside the stored 01-10..01-14
+    ],
+  });
+  assert.equal(r.status, 400);
+  assert.equal(count(), before, 'nothing imported');
+  // re-importing the stored period itself is still a harmless skip
+  const ok = await post('/api/cycle/import', { entries: [{ start: '2025-01-10', end: '2025-01-14' }, { start: '2024-12-12', end: '2024-12-16' }] });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { imported: 1, skipped: 1, total: 2 });
+});
+
 test('erase-everything requires the confirmation token', async () => {
   assert.equal((await post('/api/dev/reset', {})).status, 400);
   assert.equal((await post('/api/dev/reset', { confirm: 'ERASE' })).status, 200);
