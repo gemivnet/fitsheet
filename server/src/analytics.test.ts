@@ -117,6 +117,31 @@ test('full data: TDEE ≈ intake − slope·3500 with a band; projection is clam
   db.close();
 });
 
+test('a gap in weigh-ins blanks the rate and the estimate until a fresh weigh-in', () => {
+  const db = freshDb();
+  const today = todayStr();
+  const goal = getSettings(db).daily_calorie_goal;
+  // daily weigh-ins that stop `age` days ago, with intake still logged every day
+  const at = (age: number) => {
+    db.prepare('DELETE FROM weight_entries').run();
+    seedWeights(db, Array.from({ length: 12 }, (_, i) => ({ date: addDaysStr(today, -(age + i)), lb: 190 + 0.1 * i })));
+    return buildAnalytics(db, getSettings(db), today);
+  };
+  seedIntake(db, Array.from({ length: 21 }, (_, i) => ({ date: addDaysStr(today, -(i + 1)), kcal: goal })));
+  assert.ok(at(10).tdee.estimate != null, 'ten days old still counts');
+  for (const age of [11, 40]) {
+    const a = at(age);
+    assert.equal(a.weight.lbs_per_week, null);
+    assert.equal(a.tdee.estimate, null);
+    assert.equal(a.tdee.reason, 'needs_more_weighins');
+    assert.equal(a.goal.eta_date, null);
+    assert.ok(a.progress && a.progress.weighins_needed >= 1);
+  }
+  assert.equal(at(11).progress?.weighins_needed, 1);
+  assert.equal(at(40).progress?.weighins_needed, 4);
+  db.close();
+});
+
 test("today's open food log does not move the intake figures or the under-goal streak", () => {
   const db = freshDb();
   const today = todayStr();

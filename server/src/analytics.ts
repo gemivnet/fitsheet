@@ -9,6 +9,9 @@ import { nowIso, round, todayStr } from './util';
 
 const KCAL_PER_LB = 3500;
 const TREND_TAU_DAYS = 30; // how fast old weigh-ins fade out of the trend
+// A rate fitted on weigh-ins that end longer ago than this is not "now", and subtracting it
+// from recent intake describes no real period. Weekly weigh-ins, a few days late, still count.
+const WEIGHIN_STALE_DAYS = 10;
 
 // ── date helpers (YYYY-MM-DD) ───────────────────────────────────────────────
 const parse = (s: string): Date => new Date(`${s}T00:00:00`);
@@ -198,7 +201,8 @@ export function buildAnalytics(db: DB, settings: Settings, today: string = today
   let lbsPerWeekSigma: number | null = null;
   let rateFit: TrendFit | null = null;
   const current = series.length ? series[series.length - 1] : null;
-  if (series.length >= 2) {
+  const stale = current != null && dayNum(today) - dayNum(current.date) > WEIGHIN_STALE_DAYS;
+  if (series.length >= 2 && !stale) {
     const cutoff = addDays(current!.date, -windowDays);
     const win = rows.filter((r) => r.entry_date >= cutoff);
     if (win.length >= 3) {
@@ -213,7 +217,10 @@ export function buildAnalytics(db: DB, settings: Settings, today: string = today
       }
     }
   }
-  const weighinsInWin = current ? rows.filter((r) => r.entry_date >= addDays(current.date, -windowDays)).length : 0;
+  // After a gap the window is counted back from today, and at least one fresh weigh-in is needed.
+  const countFrom = current ? addDays(stale ? today : current.date, -windowDays) : '';
+  const counted = current ? rows.filter((r) => r.entry_date >= countFrom).length : 0;
+  const weighinsInWin = stale ? Math.min(counted, 3) : counted;
   const label = lbsPerWeek == null ? 'holding' : lbsPerWeek < -0.05 ? 'losing' : lbsPerWeek > 0.05 ? 'gaining' : 'holding';
 
   // ── empirical TDEE with an honest ± range ────────────────────────────────
