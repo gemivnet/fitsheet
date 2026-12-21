@@ -12,6 +12,7 @@ import { AutocompleteField, Button, Card, Checkbox, Chip, Icon, Screen, SectionL
 import { api, apiBase, type Food, type ItemModifier, type MenuItem } from '../lib/api';
 import { notify } from '../lib/dialog';
 import { fuzzy } from '../lib/search';
+import { per100g } from '../lib/portion';
 import { FontSize, Space, useTheme } from '../theme';
 import type { FoodStackParams } from '../navigation/types';
 
@@ -222,10 +223,7 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
           name: `${rest} · ${e.item.name}`,
           grams,
           eating_out: 1,
-          kcal_100g: Math.round((u.kcal / unitG) * 100),
-          protein_100g: Math.round((u.protein / unitG) * 1000) / 10,
-          carb_100g: Math.round((u.carb / unitG) * 1000) / 10,
-          fat_100g: Math.round((u.fat / unitG) * 1000) / 10,
+          ...per100g(u, unitG),
         });
         logged++;
       }
@@ -674,10 +672,7 @@ function SaveFavoriteSheet({
         serving_g: grams,
         unit_name: 'order',
         is_favorite: 1,
-        kcal_100g: Math.round((totals.kcal / grams) * 100),
-        protein_100g: Math.round((totals.protein / grams) * 1000) / 10,
-        carb_100g: Math.round((totals.carb / grams) * 1000) / 10,
-        fat_100g: Math.round((totals.fat / grams) * 1000) / 10,
+        ...per100g(totals, grams),
       } as any);
     },
     onSuccess: onSaved,

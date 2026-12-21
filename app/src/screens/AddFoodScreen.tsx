@@ -14,6 +14,7 @@ import { DishBuilderTab } from './DishBuilderScreen';
 import { api, type Food, type OffFood, type Suggestion } from '../lib/api';
 import { appendImage } from '../lib/upload';
 import { fuzzy } from '../lib/search';
+import { portionToLog } from '../lib/portion';
 import { speechSupported, useSpeech } from '../lib/speech';
 
 const FOOD_KEYS = [
@@ -432,11 +433,7 @@ type ParsedFood = {
 const parsedToItems = (parsed: ParsedFood[]): NlItem[] =>
   parsed.map((p) => ({
     name: p.name,
-    grams: Math.round(p.grams),
-    kcal_100g: p.grams > 0 ? Math.round((p.kcal / p.grams) * 100) : 0,
-    protein_100g: p.grams > 0 ? Math.round((p.protein_g / p.grams) * 100) : 0,
-    carb_100g: p.grams > 0 ? Math.round((p.carb_g / p.grams) * 100) : 0,
-    fat_100g: p.grams > 0 ? Math.round((p.fat_g / p.grams) * 100) : 0,
+    ...portionToLog(p), // per-100 g divided by the grams actually logged, so the total stays the AI's
     // only keep a clarify when the model flagged uncertainty AND gave options to choose from
     clarify: p.confidence !== 'high' && p.clarify && p.clarify.options.length ? p.clarify : null,
   }));

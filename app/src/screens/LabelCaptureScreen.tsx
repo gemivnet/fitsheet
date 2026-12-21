@@ -9,6 +9,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { applyNumberKey, Button, Card, Icon, NumberField, NumberPad, Screen, SectionLabel, T, TextField } from '../components';
 import { api } from '../lib/api';
+import { per100g } from '../lib/portion';
 import { appendImage } from '../lib/upload';
 import { useTheme } from '../theme';
 import type { FoodStackParams } from '../navigation/types';
@@ -83,13 +84,8 @@ export function LabelCaptureScreen({ navigation, route }: Props) {
 
   async function save(alsoLog: boolean) {
     const sg = Number(servingG) || 0;
-    const factor = sg > 0 ? 100 / sg : 1; // entered values are per-serving when we know the serving
-    const per100 = {
-      kcal_100g: Math.round((Number(kcal) || 0) * factor),
-      protein_100g: Math.round((Number(protein) || 0) * factor),
-      carb_100g: Math.round((Number(carb) || 0) * factor),
-      fat_100g: Math.round((Number(fat) || 0) * factor),
-    };
+    // entered values are per-serving when we know the serving, else already per 100 g
+    const per100 = per100g({ kcal: Number(kcal) || 0, protein: Number(protein) || 0, carb: Number(carb) || 0, fat: Number(fat) || 0 }, sg > 0 ? sg : 100);
     const food = await api.foods.create({
       name: name || 'Custom food',
       source: 'ai_label',

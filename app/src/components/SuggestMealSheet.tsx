@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, apiBase, type MealSuggestion } from '../lib/api';
 import { todayStr } from '../lib/date';
+import { per100g } from '../lib/portion';
 import { FontSize, useTheme } from '../theme';
 import { Button, Card, T } from './primitives';
 import { CatSprite } from './Marmalade';
@@ -93,10 +94,7 @@ export function SuggestMealSheet({ visible, slot, date, onClose }: { visible: bo
         meal_slot: s.slot || slot,
         name: s.name,
         grams: g,
-        kcal_100g: Math.round((s.kcal / g) * 100),
-        protein_100g: Math.round((s.protein_g / g) * 1000) / 10,
-        carb_100g: Math.round((s.carb_g / g) * 1000) / 10,
-        fat_100g: Math.round((s.fat_g / g) * 1000) / 10,
+        ...per100g({ kcal: s.kcal, protein: s.protein_g, carb: s.carb_g, fat: s.fat_g }, g),
       });
     } catch {
       showToast('Couldn’t log that — try again', { kind: 'error' });

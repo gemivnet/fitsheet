@@ -10,6 +10,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, CatSprite, Chip, Icon, showToast, SuggestMealSheet, T } from '../components';
 import { api, type ChatAction, type ChatTurn } from '../lib/api';
 import { slotForNow, todayStr } from '../lib/date';
+import { per100g } from '../lib/portion';
 import { navigate } from '../navigation/ref';
 import { Font, useTheme } from '../theme';
 
@@ -83,10 +84,7 @@ export function MarmaladeChatScreen() {
           meal_slot: a.slot || slotForNow(),
           name: it.name,
           grams: g,
-          kcal_100g: Math.round((it.kcal / g) * 100),
-          protein_100g: Math.round((it.protein_g / g) * 1000) / 10,
-          carb_100g: Math.round((it.carb_g / g) * 1000) / 10,
-          fat_100g: Math.round((it.fat_g / g) * 1000) / 10,
+          ...per100g({ kcal: it.kcal, protein: it.protein_g, carb: it.carb_g, fat: it.fat_g }, g),
         });
         n++;
       } catch {
