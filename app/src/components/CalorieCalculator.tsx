@@ -53,6 +53,10 @@ export function CalorieCalculator({
     if (s.age) setAge(String(s.age));
     if (s.height_cm) setHeight(units === 'kg' ? String(s.height_cm) : String(Math.round(s.height_cm / 2.54)));
     setActivity(s.activity_factor || 1.375);
+    if (s.goal_rate_lb) {
+      const saved = units === 'kg' ? s.goal_rate_lb / LB_PER_KG : s.goal_rate_lb;
+      setRate(rateOpts.reduce((a, b) => (Math.abs(b - saved) < Math.abs(a - saved) ? b : a)));
+    }
   }, [settings.data, units]);
   useEffect(() => {
     if (currentWeight) setWeight(currentWeight);
