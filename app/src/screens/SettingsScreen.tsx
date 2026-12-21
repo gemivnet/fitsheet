@@ -98,7 +98,7 @@ export function SettingsScreen() {
       weight_start_lb: start ? Math.round(fromDisplayWeight(Number(start), units) * 10) / 10 : null,
       weight_target_lb: target ? Math.round(fromDisplayWeight(Number(target), units) * 10) / 10 : null,
       weigh_in_weekday: weekday,
-      weigh_in_hour: Number(hour) || 9,
+      weigh_in_hour: hourOrDefault(hour), // 0 is midnight, so not `Number(hour) || 9`
       workout_reminders: workoutReminders,
       weekly_banking: banking,
       cycle_tracking: cycleTracking,
@@ -243,4 +243,10 @@ export function SettingsScreen() {
       <View style={{ height: 20 }} />
     </Screen>
   );
+}
+
+/** The typed weigh-in hour if it is a whole 0-23, else the default 9. */
+function hourOrDefault(text: string): number {
+  const h = Number(text);
+  return text.trim() !== '' && Number.isInteger(h) && h >= 0 && h <= 23 ? h : 9;
 }

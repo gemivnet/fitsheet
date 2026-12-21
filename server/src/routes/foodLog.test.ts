@@ -195,6 +195,31 @@ test('cycle import refuses entries that overlap what is already stored (all or n
   assert.deepEqual(await ok.json(), { imported: 1, skipped: 1, total: 2 });
 });
 
+test('settings refuse values of the wrong type instead of storing them', async () => {
+  const put = (body: unknown) => fetch(`${base}/api/settings`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const before = await (await fetch(`${base}/api/settings`)).json();
+  // a string "false" was stored as-is and read back as truthy, so it switched banking ON
+  assert.equal((await put({ weekly_banking: 'false' })).status, 400);
+  assert.equal((await put({ daily_calorie_goal: 'abc' })).status, 400);
+  assert.equal((await put({ daily_calorie_goal: null })).status, 400);
+  assert.equal((await put({ units: 'stone' })).status, 400);
+  const after = await (await fetch(`${base}/api/settings`)).json();
+  assert.equal(after.weekly_banking, before.weekly_banking);
+  assert.equal(after.daily_calorie_goal, before.daily_calorie_goal);
+  assert.equal(after.units, before.units);
+  // a numeric string is a number (it used to be stored as a string: goal + bank became "2000-50")
+  const ok = await (await put({ daily_calorie_goal: '2000', weight_target_lb: null })).json();
+  assert.equal(ok.daily_calorie_goal, 2000);
+  assert.equal(ok.weight_target_lb, null);
+  const day = await (await fetch(`${base}/api/food-log?date=2026-09-01`)).json();
+  assert.equal(typeof day.adjusted_goal, 'number');
+  // the weigh-in hour is 0-23 (0 is midnight, not "unset"); the weekday 0-6
+  assert.equal((await (await put({ weigh_in_hour: 0 })).json()).weigh_in_hour, 0);
+  assert.equal((await put({ weigh_in_hour: 30 })).status, 400);
+  assert.equal((await put({ weigh_in_weekday: 7 })).status, 400);
+  assert.equal((await put({ daily_calorie_goal: before.daily_calorie_goal, weigh_in_hour: before.weigh_in_hour })).status, 200);
+});
+
 test('erase-everything requires the confirmation token', async () => {
   assert.equal((await post('/api/dev/reset', {})).status, 400);
   assert.equal((await post('/api/dev/reset', { confirm: 'ERASE' })).status, 200);
