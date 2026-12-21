@@ -224,3 +224,16 @@ test('erase-everything requires the confirmation token', async () => {
   assert.equal((await post('/api/dev/reset', {})).status, 400);
   assert.equal((await post('/api/dev/reset', { confirm: 'ERASE' })).status, 200);
 });
+
+test('PATCH grams recomputes from stored per-100 g, not rounded kcal (H-2315)', async () => {
+  const r = await post('/api/food-log', { date: '2026-06-10', meal_slot: 'lunch', name: 'rounding probe', grams: 1, kcal_100g: 360, protein_100g: 10, carb_100g: 20, fat_100g: 5 });
+  assert.equal(r.status, 200);
+  const id = (await r.json()).added_id;
+  const p = await fetch(`${base}/api/food-log/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grams: 100 }) });
+  assert.equal(p.status, 200);
+  const row = db.prepare('SELECT kcal, protein, carb, fat FROM food_log WHERE id = ?').get(id) as any;
+  assert.equal(row.kcal, 360);
+  assert.equal(row.protein, 10);
+  assert.equal(row.carb, 20);
+  assert.equal(row.fat, 5);
+});

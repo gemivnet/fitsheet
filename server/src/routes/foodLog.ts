@@ -38,6 +38,10 @@ interface LogRow {
   fat: number;
   sort_order: number;
   eating_out: number;
+  kcal_100g: number | null;
+  protein_100g: number | null;
+  carb_100g: number | null;
+  fat_100g: number | null;
 }
 
 export function daySummary(db: DB, date: string) {
@@ -249,10 +253,14 @@ export function foodLogRouter(db: DB): Router {
     const grams = finiteNum(b.grams);
     if (grams == null || grams <= 0) return res.status(400).json({ error: 'grams must be a positive number' });
     const factor = grams / 100;
-    const kcal = round((finiteNum(b.kcal_100g) ?? 0) * factor, 0);
-    const protein = round((finiteNum(b.protein_100g) ?? 0) * factor, 1);
-    const carb = round((finiteNum(b.carb_100g) ?? 0) * factor, 1);
-    const fat = round((finiteNum(b.fat_100g) ?? 0) * factor, 1);
+    const k100 = finiteNum(b.kcal_100g) ?? 0;
+    const p100 = finiteNum(b.protein_100g) ?? 0;
+    const c100 = finiteNum(b.carb_100g) ?? 0;
+    const f100 = finiteNum(b.fat_100g) ?? 0;
+    const kcal = round(k100 * factor, 0);
+    const protein = round(p100 * factor, 1);
+    const carb = round(c100 * factor, 1);
+    const fat = round(f100 * factor, 1);
     const ts = nowIso();
     // The learning loop: a log without a food_id (Describe, usual meal, meal plan, recipe)
     // still teaches the app — link it to an existing food by name, or save it as a new one,
@@ -275,10 +283,10 @@ export function foodLogRouter(db: DB): Router {
     const logName = eatingOut ? cleanDiningName(b.name ?? 'Food') : (b.name ?? 'Food');
     const info = db
       .prepare(
-        'INSERT INTO food_log (day_date,meal_slot,food_id,name,grams,kcal,protein,carb,fat,sort_order,eating_out,created_at,hour_local) ' +
-          'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        'INSERT INTO food_log (day_date,meal_slot,food_id,name,grams,kcal,protein,carb,fat,sort_order,eating_out,created_at,hour_local,kcal_100g,protein_100g,carb_100g,fat_100g) ' +
+          'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       )
-      .run(date, slot, foodId, logName, grams, kcal, protein, carb, fat, nextSortOrder(db, date, slot), eatingOut, ts, hourOfDay(b.hour));
+      .run(date, slot, foodId, logName, grams, kcal, protein, carb, fat, nextSortOrder(db, date, slot), eatingOut, ts, hourOfDay(b.hour), k100, p100, c100, f100);
     // Remember how this food was entered (grams vs servings) and the amount, so re-adding
     // it pre-fills the same way. Bumping updated_at also floats it up the "My foods" list.
     if (foodId != null) {
@@ -303,10 +311,20 @@ export function foodLogRouter(db: DB): Router {
     if (newGrams != null && row.grams > 0) {
       const ratio = newGrams / row.grams;
       grams = newGrams;
-      kcal = round(row.kcal * ratio, 0);
-      protein = round(row.protein * ratio, 1);
-      carb = round(row.carb * ratio, 1);
-      fat = round(row.fat * ratio, 1);
+      if (row.kcal_100g != null && row.protein_100g != null && row.carb_100g != null && row.fat_100g != null) {
+        // Exact: recompute from the per-100 g values stored at log time.
+        const f = newGrams / 100;
+        kcal = round(row.kcal_100g * f, 0);
+        protein = round(row.protein_100g * f, 1);
+        carb = round(row.carb_100g * f, 1);
+        fat = round(row.fat_100g * f, 1);
+      } else {
+        // Legacy rows (no per-100 g stored): rescale the rounded values.
+        kcal = round(row.kcal * ratio, 0);
+        protein = round(row.protein * ratio, 1);
+        carb = round(row.carb * ratio, 1);
+        fat = round(row.fat * ratio, 1);
+      }
     }
     const slot = b.meal_slot && SLOTS.includes(b.meal_slot) ? b.meal_slot : row.meal_slot;
     db.prepare('UPDATE food_log SET grams=?,kcal=?,protein=?,carb=?,fat=?,meal_slot=? WHERE id=?').run(grams, kcal, protein, carb, fat, slot, id);
