@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDaysStr, cleanDiningName, finiteNum, hourOfDay, isDayStr, stripRestaurantPrefix, titleCase, todayStr } from './util';
+import { addDaysStr, cleanDiningName, dayOrToday, finiteNum, hourOfDay, isDayStr, stripRestaurantPrefix, titleCase, todayStr } from './util';
 
 test('addDaysStr crosses DST boundaries without skipping a day', () => {
   // US spring-forward (2026-03-08) and fall-back (2026-11-01)
@@ -21,6 +21,26 @@ test('isDayStr accepts only YYYY-MM-DD strings', () => {
   assert.equal(isDayStr(''), false);
   assert.equal(isDayStr(undefined), false);
   assert.equal(isDayStr(20260612), false);
+});
+
+test('isDayStr rejects calendar dates that do not exist', () => {
+  // These match the YYYY-MM-DD shape but parse to Invalid Date, which made addDaysStr throw.
+  assert.equal(isDayStr('2026-02-30'), false);
+  assert.equal(isDayStr('2026-13-01'), false);
+  assert.equal(isDayStr('2026-00-10'), false);
+  assert.equal(isDayStr('2026-04-31'), false);
+  assert.equal(isDayStr('2027-02-29'), false);
+  assert.equal(isDayStr('2028-02-29'), true); // leap day
+  assert.equal(isDayStr('2026-12-31'), true);
+});
+
+test('dayOrToday: missing means today, a real day passes, anything else is null', () => {
+  assert.equal(dayOrToday(undefined), todayStr());
+  assert.equal(dayOrToday(''), todayStr());
+  assert.equal(dayOrToday('2026-06-12'), '2026-06-12');
+  assert.equal(dayOrToday('2026-02-30'), null);
+  assert.equal(dayOrToday('garbage'), null);
+  assert.equal(dayOrToday(['2026-06-12', '2026-06-13']), null);
 });
 
 test('finiteNum rejects NaN/Infinity/empty and keeps zero', () => {

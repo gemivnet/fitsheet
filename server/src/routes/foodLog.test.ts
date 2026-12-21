@@ -149,6 +149,34 @@ test('no auto-food for dining orders, zero-calorie payloads, or opted-out entrie
   assert.equal(count(), before, 'none of these grow the library');
 });
 
+test('an impossible calendar date is refused, not stored', async () => {
+  const before = (db.prepare('SELECT COUNT(*) AS n FROM food_log').get() as { n: number }).n;
+  const r = await post('/api/food-log', { date: '2026-02-30', meal_slot: 'lunch', name: 'x', grams: 10, kcal_100g: 100 });
+  assert.equal(r.status, 400);
+  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM food_log').get() as { n: number }).n, before, 'nothing logged');
+  assert.equal((db.prepare("SELECT COUNT(*) AS n FROM food_log WHERE day_date = '2026-02-30'").get() as { n: number }).n, 0);
+});
+
+test('food-log day routes answer a bad date with 400, never a 500 or a stored garbage day', async () => {
+  assert.equal((await fetch(`${base}/api/food-log?date=garbage`)).status, 400);
+  assert.equal((await fetch(`${base}/api/food-log?date=2026-02-30`)).status, 400);
+  assert.equal((await fetch(`${base}/api/food-log?date=2026-06-10&date=2026-06-11`)).status, 400);
+  assert.equal((await fetch(`${base}/api/food-log/dining-stats?date=garbage`)).status, 400);
+  assert.equal((await post('/api/food-log/snooze', { date: 'garbage' })).status, 400);
+  assert.equal((await post('/api/food-log/meal-complete', { date: 'garbage', meal_slot: 'lunch' })).status, 400);
+  assert.equal((db.prepare("SELECT COUNT(*) AS n FROM bank_snooze WHERE day_date = 'garbage'").get() as { n: number }).n, 0);
+  assert.equal((db.prepare("SELECT COUNT(*) AS n FROM meal_complete WHERE day_date = 'garbage'").get() as { n: number }).n, 0);
+  // the missing-date default still works
+  assert.equal((await fetch(`${base}/api/food-log`)).status, 200);
+  assert.equal((await fetch(`${base}/api/food-log/dining-stats`)).status, 200);
+});
+
+test('a weigh-in on an impossible date is refused', async () => {
+  const r = await post('/api/weight', { entry_date: '2026-13-01', weight_lb: 180 });
+  assert.equal(r.status, 400);
+  assert.equal((db.prepare("SELECT COUNT(*) AS n FROM weight_entries WHERE entry_date = '2026-13-01'").get() as { n: number }).n, 0);
+});
+
 test('erase-everything requires the confirmation token', async () => {
   assert.equal((await post('/api/dev/reset', {})).status, 400);
   assert.equal((await post('/api/dev/reset', { confirm: 'ERASE' })).status, 200);

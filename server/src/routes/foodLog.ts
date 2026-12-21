@@ -3,7 +3,9 @@ import { invalidatePersonalContext } from '../ai/personalContext';
 import { writeAudit } from '../audit';
 import type { DB } from '../db/index';
 import { getSettings } from '../settings';
-import { addDaysStr, clamp, cleanDiningName, finiteNum, hourOfDay, isDayStr, nowIso, round, todayStr } from '../util';
+import { addDaysStr, clamp, cleanDiningName, dayOrToday, finiteNum, hourOfDay, isDayStr, nowIso, round, todayStr } from '../util';
+
+const BAD_DATE = { error: 'date must be a real YYYY-MM-DD day' };
 
 const SLOTS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
 
@@ -156,7 +158,8 @@ export function foodLogRouter(db: DB): Router {
   const r = Router();
 
   r.get('/', (req, res) => {
-    const date = (req.query.date as string) || todayStr();
+    const date = dayOrToday(req.query.date);
+    if (!date) return res.status(400).json(BAD_DATE);
     res.json(daySummary(db, date));
   });
 
@@ -205,7 +208,8 @@ export function foodLogRouter(db: DB): Router {
 
   // Gentle "eating out" counter: distinct meals (day+slot) eaten out this week vs last week.
   r.get('/dining-stats', (req, res) => {
-    const date = (req.query.date as string) || todayStr();
+    const date = dayOrToday(req.query.date);
+    if (!date) return res.status(400).json(BAD_DATE);
     const count = (from: string, to: string): number =>
       (db.prepare('SELECT COUNT(*) AS n FROM (SELECT DISTINCT day_date, meal_slot FROM food_log WHERE eating_out = 1 AND day_date BETWEEN ? AND ?)').get(from, to) as { n: number }).n;
     res.json({ this_week: count(addDaysStr(date, -6), date), last_week: count(addDaysStr(date, -13), addDaysStr(date, -7)) });
@@ -214,7 +218,8 @@ export function foodLogRouter(db: DB): Router {
   // Toggle the calorie bank off (or back on) for a single day.
   r.post('/snooze', (req, res) => {
     const b = (req.body ?? {}) as Record<string, any>;
-    const date = b.date || todayStr();
+    const date = dayOrToday(b.date);
+    if (!date) return res.status(400).json(BAD_DATE);
     const on = b.snoozed !== false; // default: snooze on
     if (on) db.prepare('INSERT OR IGNORE INTO bank_snooze (day_date, created_at) VALUES (?, ?)').run(date, nowIso());
     else db.prepare('DELETE FROM bank_snooze WHERE day_date = ?').run(date);
@@ -225,7 +230,8 @@ export function foodLogRouter(db: DB): Router {
   // Tick a meal complete (or un-tick) for a day.
   r.post('/meal-complete', (req, res) => {
     const b = (req.body ?? {}) as Record<string, any>;
-    const date = b.date || todayStr();
+    const date = dayOrToday(b.date);
+    if (!date) return res.status(400).json(BAD_DATE);
     const slot = SLOTS.includes(b.meal_slot) ? b.meal_slot : null;
     if (!slot) return res.status(400).json({ error: 'bad meal_slot' });
     const on = b.complete !== false; // default: mark complete
@@ -237,7 +243,8 @@ export function foodLogRouter(db: DB): Router {
 
   r.post('/', (req, res) => {
     const b = (req.body ?? {}) as Record<string, any>;
-    const date = isDayStr(b.date) ? b.date : todayStr();
+    const date = dayOrToday(b.date);
+    if (!date) return res.status(400).json(BAD_DATE);
     const slot = SLOTS.includes(b.meal_slot) ? b.meal_slot : 'snacks';
     const grams = finiteNum(b.grams);
     if (grams == null || grams <= 0) return res.status(400).json({ error: 'grams must be a positive number' });

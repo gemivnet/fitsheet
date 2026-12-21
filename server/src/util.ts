@@ -22,8 +22,23 @@ export function addDaysStr(s: string, n: number): string {
 
 export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
-/** True when s is a YYYY-MM-DD day string (the client's local calendar date is authoritative). */
-export const isDayStr = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+/** True when s is a real YYYY-MM-DD calendar day (the client's local calendar date is authoritative).
+ * The shape alone is not enough: '2026-02-30' parses to Invalid Date, and every date helper
+ * downstream (addDaysStr, the trend's day numbers) then throws or turns into NaN. */
+export const isDayStr = (s: unknown): s is string => {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
+
+/** The day a request is about: missing means today (server TZ), a real day is itself, and
+ * anything else (garbage, an impossible date, a repeated query param) is null, so the route
+ * can answer 400 instead of crashing or storing a day that does not exist. */
+export function dayOrToday(v: unknown): string | null {
+  if (v == null || v === '') return todayStr();
+  return isDayStr(v) ? v : null;
+}
 
 /** Coerce to a finite number, else null (Number() turns garbage into NaN, which `|| 0` hides). */
 export const finiteNum = (v: unknown): number | null => {

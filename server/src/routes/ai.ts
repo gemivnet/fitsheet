@@ -136,7 +136,7 @@ export function aiRouter(db: DB): Router {
 
   // ── end-of-day insights (cached; regenerates only when the day's calories change) ──
   r.get('/day-summary', async (req, res) => {
-    const date = (req.query.date as string) || todayStr();
+    const date = isDayStr(req.query.date) ? req.query.date : todayStr();
     const total = Math.round((db.prepare('SELECT SUM(kcal) AS k FROM food_log WHERE day_date = ?').get(date) as { k: number | null }).k ?? 0);
     if (total === 0) return res.json({ note: null, reason: 'empty_day' });
     const row = db.prepare("SELECT value_json FROM settings WHERE key = 'day_summary'").get() as { value_json: string } | undefined;

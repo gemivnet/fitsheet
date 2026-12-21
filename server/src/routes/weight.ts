@@ -3,7 +3,7 @@ import { buildAnalytics, detectMilestones, recomputeTrend } from '../analytics';
 import { writeAudit } from '../audit';
 import type { DB } from '../db/index';
 import { getSettings, setSettings } from '../settings';
-import { finiteNum, isDayStr, nowIso, todayStr } from '../util';
+import { dayOrToday, finiteNum, nowIso } from '../util';
 
 export function weightRouter(db: DB): Router {
   const r = Router();
@@ -14,7 +14,8 @@ export function weightRouter(db: DB): Router {
 
   r.post('/', (req, res) => {
     const b = (req.body ?? {}) as Record<string, any>;
-    const date = isDayStr(b.entry_date) ? b.entry_date : todayStr();
+    const date = dayOrToday(b.entry_date);
+    if (!date) return res.status(400).json({ error: 'entry_date must be a real YYYY-MM-DD day' });
     const weight = finiteNum(b.weight_lb);
     if (weight == null || weight < 20 || weight > 1500) return res.status(400).json({ error: 'weight_lb must be a sane number' });
     const ts = nowIso();
