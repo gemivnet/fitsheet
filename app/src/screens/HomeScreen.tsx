@@ -264,7 +264,7 @@ export function HomeScreen() {
                   <>
                     <T w={700} size={13} color={t.text2} style={{ marginBottom: 12 }}>
                       You&rsquo;re <T w={800} size={13} color={t.accentPress}>{goal.pct}% there</T>
-                      {goal.remaining != null ? ` · ${fmtWeight(goal.remaining, s.units)} ${s.units} to go` : ''}
+                      {goal.remaining != null && goal.remaining > 0 ? ` · ${fmtWeight(goal.remaining, s.units)} ${s.units} to go` : ''}
                     </T>
                     <ProgressBar value={goal.pct} max={100} height={10} />
                   </>
