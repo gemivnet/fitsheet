@@ -53,6 +53,7 @@
   "overrides": {
     "@expo/fingerprint": {
       "minimatch": "^11.0.1"
-    }
+    },
+    "domutils": "^4.1.0"
   }
 }
