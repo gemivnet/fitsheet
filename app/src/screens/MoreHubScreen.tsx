@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, Icon, Screen, T } from '../components';
 import type { IconName } from '../components';
 import { api } from '../lib/api';
-import { useTheme } from '../theme';
+import { Radius, useTheme } from '../theme';
 import type { MoreStackParams } from '../navigation/types';
 
 const ITEMS: { icon: IconName; label: string; sub: string; route: keyof MoreStackParams }[] = [
@@ -29,7 +29,7 @@ export function MoreHubScreen() {
   const items = ITEMS.filter((it) => it.route !== 'Cycle' || settings.data?.cycle_tracking);
   return (
     <Screen>
-      <T w={800} size={30} style={{ marginTop: 10, marginBottom: 16 }}>
+      <T w={700} size={24} style={{ marginTop: 10, marginBottom: 16 }}>
         More
       </T>
       <Card pad={6}>
@@ -37,20 +37,20 @@ export function MoreHubScreen() {
           <Pressable
             key={it.label}
             onPress={() => nav.navigate(it.route)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: i === items.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: i === items.length - 1 ? 0 : 1, borderBottomColor: t.line }}
           >
-            <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: t.accentSofter, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={it.icon} size={22} color={t.accentPress} />
+            <View style={{ width: 44, height: 44, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={it.icon} size={22} color={t.ink2} />
             </View>
             <View style={{ flex: 1 }}>
-              <T w={800} size={16}>
+              <T w={700} size={15}>
                 {it.label}
               </T>
-              <T w={700} size={13} color={t.text3}>
+              <T w={600} size={13} color={t.muted}>
                 {it.sub}
               </T>
             </View>
-            <Icon name="chevR" size={20} color={t.text3} />
+            <Icon name="chevR" size={20} color={t.muted} />
           </Pressable>
         ))}
       </Card>

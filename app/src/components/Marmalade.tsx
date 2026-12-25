@@ -4,7 +4,7 @@
 // Tap her any time and she'll say hello even when there's no news. She's the persona of the app.
 
 import React, { useEffect, useState } from 'react';
-import { Dimensions, Easing, Pressable, View } from 'react-native';
+import { Dimensions, Easing, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { MotiView } from 'moti';
@@ -12,14 +12,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import Svg, { Rect } from 'react-native-svg';
 import { Icon } from './Icon';
-import { T } from './primitives';
+import { Button, LinkButton, T } from './primitives';
 import { api } from '../lib/api';
 import { transition } from '../lib/moti';
 import { DAY_OVER_GOAL_GENTLE, MARMALADE_IDLE, pick } from '../lib/encouragement';
 import { loadDismissed, markNudgeSeen, nudgeSeenToday, nudgesEnabled, saveDismissed } from '../lib/nudges';
 import { slotForNow, todayStr } from '../lib/date';
 import { navigate, navigationRef } from '../navigation/ref';
-import { useTheme } from '../theme';
+import { Radius, useTheme } from '../theme';
 
 // Where Shelby last parked her, as an offset from the home corner (bottom-left). Persisted so she
 // stays put across reloads. Web-only storage; native just starts in the corner.
@@ -298,51 +298,40 @@ export function Companion() {
     navigate('More', { screen: 'MarmaladeChat' });
   };
   return (
-    <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: 14, bottom: insets.bottom + 64, alignItems: 'flex-start' }, dragStyle]}>
+    <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: 14, bottom: insets.bottom + 72, alignItems: 'flex-start' }, dragStyle]}>
       {bubble && (open || !current) ? (
-        <View style={[{ maxWidth: 264, backgroundColor: t.surface, borderRadius: 18, padding: 14, marginBottom: 6, borderWidth: 1, borderColor: t.hairline }, t.shadowSm]}>
+        <View style={[{ maxWidth: 264, backgroundColor: t.surface, borderRadius: Radius.card, padding: 14, marginBottom: 6, borderWidth: 1, borderColor: t.line }, t.shadowFloat]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-            <T w={800} size={13} color={bubble.heads ? t.caution : t.accentPress} style={{ flex: 1 }} numberOfLines={1}>
+            <T w={700} size={13} color={bubble.heads ? t.warnInk : t.accentInk} style={{ flex: 1 }} numberOfLines={1}>
               {bubble.title}
             </T>
             {current && pending.length > 1 ? (
-              <Pressable onPress={dismissAll} hitSlop={8}>
-                <T w={800} size={12} color={t.text3}>
-                  Dismiss all ({pending.length})
-                </T>
-              </Pressable>
+              <LinkButton tone="muted" onPress={dismissAll} style={{ marginVertical: -12 }}>
+                Dismiss all ({pending.length})
+              </LinkButton>
             ) : null}
           </View>
-          <T w={600} size={14} color={t.text2} style={{ lineHeight: 20 }}>
+          <T size={13} color={t.ink2} style={{ lineHeight: 20 }}>
             {bubble.message}
           </T>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
             {current && current.action !== 'none' ? (
-              <Pressable
+              <Button
+                size="sm"
                 onPress={() => {
                   act(current.action, current.slot);
                   dismiss();
                 }}
-                style={{ paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: t.accent }}
               >
-                <T w={800} size={13} color="#fff">
-                  Show me
-                </T>
-              </Pressable>
+                Show me
+              </Button>
             ) : null}
-            <Pressable onPress={openChat} style={{ paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: t.accentSoft }}>
-              <T w={800} size={13} color={t.accentPress}>
-                Chat
-              </T>
-            </Pressable>
-            <Pressable
-              onPress={() => (current ? dismiss() : setIdleLine(null))}
-              style={{ paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.hairline }}
-            >
-              <T w={800} size={13} color={t.text2}>
-                {current && pending.length > 1 ? 'Next' : 'Got it'}
-              </T>
-            </Pressable>
+            <Button size="sm" variant="soft" onPress={openChat}>
+              Chat
+            </Button>
+            <Button size="sm" variant="ghost" onPress={() => (current ? dismiss() : setIdleLine(null))}>
+              {current && pending.length > 1 ? 'Next' : 'Got it'}
+            </Button>
           </View>
         </View>
       ) : null}
@@ -361,7 +350,7 @@ export function Companion() {
               transition={transition({ type: 'timing', duration: 1800, loop: true, repeatReverse: true, easing: Easing.inOut(Easing.quad) })}
               style={{ position: 'absolute', top: -8, right: 0 }}
             >
-              <T w={800} size={13} color={t.text3}>
+              <T size={13} color={t.muted}>
                 z z z
               </T>
             </MotiView>
@@ -374,7 +363,7 @@ export function Companion() {
               transition={transition({ type: 'timing', duration: 320, loop: true, repeatReverse: true, easing: Easing.inOut(Easing.quad) })}
               style={{ position: 'absolute', right: -8, bottom: 8 }}
             >
-              <View style={{ width: 12, height: 12, borderRadius: 999, backgroundColor: t.accent, borderWidth: 1.5, borderColor: t.accentPress }} />
+              <View style={{ width: 12, height: 12, borderRadius: Radius.full, backgroundColor: t.accent, borderWidth: 1.5, borderColor: t.accentInk }} />
             </MotiView>
           ) : null}
           <GestureDetector gesture={gesture}>

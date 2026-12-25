@@ -13,6 +13,11 @@ export {
   FoodRow,
   EmptyState,
   RoundBtn,
+  FieldLabel,
+  IconButton,
+  LinkButton,
+  Tag,
+  Toggle,
   type FoodRowData,
 } from './primitives';
 export { CalorieRing } from './CalorieRing';

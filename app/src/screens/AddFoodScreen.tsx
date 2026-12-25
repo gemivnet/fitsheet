@@ -7,7 +7,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AutocompleteField, Button, Card, Chip, Icon, type IconName, NumberPad, Screen, SectionLabel, Sheet, showToast, T, TextField, useNumberField } from '../components';
+import { AutocompleteField, Button, Card, Chip, Icon, type IconName, NumberPad, Screen, SectionLabel, Sheet, showToast, T, TextField, useNumberField, IconButton, LinkButton, SegmentedControl } from '../components';
 import { BarcodeScanner } from '../components/BarcodeScanner';
 import { DiningOutTab } from './DiningOutScreen';
 import { DishBuilderTab } from './DishBuilderScreen';
@@ -22,7 +22,7 @@ const FOOD_KEYS = [
   { name: 'brand' as const, weight: 0.2 },
 ];
 import { FIRST_LOG_OF_DAY, pick } from '../lib/encouragement';
-import { Font, useTheme } from '../theme';
+import { Control, font, FontSize, Radius, useTheme } from '../theme';
 import type { FoodStackParams } from '../navigation/types';
 
 type UnitMode = 'grams' | 'servings';
@@ -158,14 +158,12 @@ export function AddFoodScreen({ navigation, route }: Props) {
     <View style={{ flex: 1 }}>
       <Screen>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 14 }}>
-          <T w={800} size={26}>
+          <T w={700} size={24}>
             Add food
           </T>
-          <Pressable onPress={() => navigation.goBack()}>
-            <T w={800} size={16} color={t.accentPress}>
-              Done
-            </T>
-          </Pressable>
+          <LinkButton size={FontSize.body} onPress={() => navigation.goBack()}>
+            Done
+          </LinkButton>
         </View>
 
         {/* meal selector — every add drops into this meal (override per item in the sheet) */}
@@ -183,16 +181,9 @@ export function AddFoodScreen({ navigation, route }: Props) {
             const on = tab === m.key;
             const act = () => setTab(m.key);
             return (
-              <Pressable
-                key={m.key}
-                onPress={act}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: on ? t.accent : t.surface2, borderWidth: on ? 0 : 1, borderColor: t.hairline }}
-              >
-                <Icon name={m.icon} size={16} stroke={2.4} color={on ? '#fff' : t.text2} />
-                <T w={800} size={14} color={on ? '#fff' : t.text2}>
-                  {m.label}
-                </T>
-              </Pressable>
+              <Chip key={m.key} active={on} icon={m.icon} onPress={act}>
+                {m.label}
+              </Chip>
             );
           })}
         </ScrollView>
@@ -265,24 +256,22 @@ function foodToPicked(f: Food): Picked {
 function SuggestionRow({ food, onAdd, onOpen }: { food: Suggestion; onAdd: () => void; onOpen: () => void }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.hairline }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line }}>
       <Pressable onPress={onOpen} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingLeft: 14, paddingRight: 8, minWidth: 0 }}>
-        <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="food" size={21} color={t.text3} />
+        <View style={{ width: 42, height: 42, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="food" size={21} color={t.muted} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T w={800} size={16} numberOfLines={1}>
+          <T w={700} size={15} numberOfLines={1}>
             {food.name}
           </T>
-          <T w={700} size={13} color={t.text3} numberOfLines={1}>
+          <T w={600} size={13} color={t.muted} numberOfLines={1}>
             {rememberedAmount(food)}
             {food.reason ? ` · ${food.reason}` : ''}
           </T>
         </View>
       </Pressable>
-      <Pressable onPress={onAdd} hitSlop={8} style={{ width: 40, height: 40, marginRight: 12, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="plus" size={21} stroke={2.8} color="#fff" />
-      </Pressable>
+      <IconButton icon="plus" onPress={onAdd} style={{ marginRight: 12 }} />
     </View>
   );
 }
@@ -291,24 +280,24 @@ function SuggestionRow({ food, onAdd, onOpen }: { food: Suggestion; onAdd: () =>
 function ResultRow({ name, brand, kcal100, onPress }: { name: string; brand?: string | null; kcal100: number; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: 1, borderBottomColor: t.hairline }}>
-      <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="food" size={21} color={t.text3} />
+    <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
+      <View style={{ width: 42, height: 42, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="food" size={21} color={t.muted} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <T w={800} size={16} numberOfLines={1}>
+        <T w={700} size={15} numberOfLines={1}>
           {name}
         </T>
-        <T w={700} size={13} color={t.text3} numberOfLines={1}>
+        <T w={600} size={13} color={t.muted} numberOfLines={1}>
           {brand ? `${brand} · ` : ''}
-          <T num w={700} size={13} color={t.text3}>
+          <T num w={600} size={13} color={t.muted}>
             {Math.round(kcal100)}
           </T>{' '}
           kcal/100g
         </T>
       </View>
-      <View style={{ width: 38, height: 38, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="plus" size={20} stroke={2.8} color={t.accentPress} />
+      <View style={{ width: 38, height: 38, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="plus" size={20} color={t.ink} />
       </View>
     </Pressable>
   );
@@ -355,11 +344,11 @@ function FindTab({ slot, date, onPick, onQuickLog }: { slot: string; date: strin
             </Card>
           </>
         ) : suggestions.isLoading ? (
-          <T w={700} color={t.text3} style={{ padding: 8 }}>
+          <T w={600} color={t.muted} style={{ padding: 8 }}>
             Loading your foods…
           </T>
         ) : (
-          <T w={600} size={14} color={t.text3} style={{ padding: 8 }}>
+          <T w={400} size={13} color={t.muted} style={{ padding: 8 }}>
             Foods you scan, search, or log show up here — sorted by what you reach for most.
           </T>
         )
@@ -377,7 +366,7 @@ function FindTab({ slot, date, onPick, onQuickLog }: { slot: string; date: strin
           ) : null}
           <SectionLabel style={{ marginBottom: 10 }}>Open Food Facts · per 100 g</SectionLabel>
           {off.isLoading ? (
-            <T w={700} color={t.text3} style={{ padding: 8 }}>
+            <T w={600} color={t.muted} style={{ padding: 8 }}>
               Searching…
             </T>
           ) : off.data && off.data.length ? (
@@ -387,11 +376,11 @@ function FindTab({ slot, date, onPick, onQuickLog }: { slot: string; date: strin
               ))}
             </Card>
           ) : localMatches.length ? (
-            <T w={700} color={t.text3} style={{ padding: 8 }}>
+            <T w={600} color={t.muted} style={{ padding: 8 }}>
               No other matches online.
             </T>
           ) : (
-            <T w={700} color={t.text3} style={{ padding: 8 }}>
+            <T w={600} color={t.muted} style={{ padding: 8 }}>
               No matches — try “Add a custom food” below.
             </T>
           )}
@@ -502,36 +491,36 @@ function ParsedItemsConfirm({
       <SectionLabel style={{ marginBottom: 8 }}>Found · tap a name to change it, grams to adjust</SectionLabel>
       <Card pad={6}>
         {items.map((it, i) => (
-          <View key={i} style={{ borderBottomWidth: i === items.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
+          <View key={i} style={{ borderBottomWidth: i === items.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 12, paddingBottom: it.clarify ? 6 : 12 }}>
               <Pressable onPress={() => openReplace(i)} style={{ flex: 1, minWidth: 0 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                  <T w={800} size={15} numberOfLines={1} style={{ flexShrink: 1 }}>
+                  <T w={700} size={15} numberOfLines={1} style={{ flexShrink: 1 }}>
                     {it.name}
                   </T>
-                  <Icon name={it.clarify ? 'info' : 'edit'} size={13} color={it.clarify ? t.caution : t.text3} />
+                  <Icon name={it.clarify ? 'info' : 'edit'} size={13} color={it.clarify ? t.warnInk : t.muted} />
                 </View>
-                <T num w={700} size={12} color={t.text3}>
+                <T num w={600} size={13} color={t.muted}>
                   {Math.round((it.kcal_100g * it.grams) / 100)} kcal
                 </T>
               </Pressable>
-              <Pressable onPress={() => openPad(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: t.surface, borderWidth: 1.5, borderColor: t.hairline, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 }}>
-                <T num w={800} size={15}>
+              <Pressable onPress={() => openPad(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: t.surface, borderWidth: 1, borderColor: t.lineStrong, borderRadius: Radius.field, paddingHorizontal: 12, minHeight: Control }}>
+                <T num w={700} size={15}>
                   {it.grams}
                 </T>
-                <T w={700} size={11} color={t.text3}>
+                <T w={600} size={12} color={t.muted}>
                   g
                 </T>
               </Pressable>
-              <Pressable onPress={() => remove(i)} hitSlop={8}>
-                <T w={800} size={20} color={t.text3}>
+              <Pressable onPress={() => remove(i)} style={{ width: Control, height: Control, marginHorizontal: -8, alignItems: 'center', justifyContent: 'center' }}>
+                <T w={700} size={18} color={t.muted}>
                   ×
                 </T>
               </Pressable>
             </View>
             {it.clarify ? (
               <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
-                <T w={700} size={12} color={t.accentPress} style={{ marginBottom: 8 }}>
+                <T w={600} size={13} color={t.accentInk} style={{ marginBottom: 8 }}>
                   {it.clarify.question}
                 </T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
@@ -540,7 +529,7 @@ function ParsedItemsConfirm({
                       {o}
                     </Chip>
                   ))}
-                  <Chip soft={t.surface2} onPress={() => clearClarify(i)}>
+                  <Chip onPress={() => clearClarify(i)}>
                     {`Keep “${it.name}”`}
                   </Chip>
                 </View>
@@ -558,15 +547,15 @@ function ParsedItemsConfirm({
       <Sheet visible={padIdx != null} onClose={() => setPadIdx(null)} title={padItem?.name ?? 'Amount'}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-            <T num w={800} size={30}>
+            <T num w={700} size={24}>
               {pad.value || '0'}
             </T>
-            <T w={800} size={15} color={t.text3}>
+            <T w={700} size={15} color={t.muted}>
               g
             </T>
           </View>
           {padItem ? (
-            <T num w={800} size={24} color={t.accentPress}>
+            <T num w={700} size={24}>
               {Math.round((padItem.kcal_100g * padG) / 100)} kcal
             </T>
           ) : null}
@@ -647,12 +636,12 @@ function DescribeTab({ slot, date, onDone }: { slot: string; date: string; onDon
           {parsePhoto.isPending ? 'Reading…' : 'Snap notes'}
         </Button>
       </View>
-      <T w={600} size={12} color={t.text3} style={{ marginTop: 8 }}>
+      <T w={400} size={13} color={t.muted} style={{ marginTop: 8 }}>
         Type what you ate, or snap a photo of your notes and we&rsquo;ll read it.
       </T>
       {error ? (
         <View style={{ marginTop: 12 }}>
-          <T w={700} size={14} color={t.caution} style={{ marginBottom: 10 }}>
+          <T w={600} size={13} color={t.badInk} style={{ marginBottom: 10 }}>
             {error}
           </T>
           {text.trim().length > 0 ? (
@@ -666,7 +655,7 @@ function DescribeTab({ slot, date, onDone }: { slot: string; date: string; onDon
         <ParsedItemsConfirm items={items} setItems={setItems} slot={slot} date={date} onDone={onDone} />
       ) : items ? (
         <View style={{ marginTop: 12 }}>
-          <T w={700} color={t.text3} style={{ marginBottom: 10 }}>
+          <T w={600} color={t.muted} style={{ marginBottom: 10 }}>
             Nothing recognized — try naming each food with a rough amount, like “a cup of rice and 2 chicken thighs”.
           </T>
           <Button variant="soft" icon="edit" onPress={() => parse.mutate()}>
@@ -716,27 +705,27 @@ function SpeakTab({ slot, date, onDone }: { slot: string; date: string; onDone: 
         <Pressable
           onPress={onMic}
           style={[
-            { width: 96, height: 96, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: speech.listening ? t.caution : t.accent },
-            t.shadowSm,
+            { width: 96, height: 96, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: speech.listening ? t.ink : t.accent },
+            t.shadowCard,
           ]}
         >
-          <Icon name="bell" size={40} stroke={2.4} color="#fff" />
+          <Icon name="bell" size={40} color={speech.listening ? t.page : t.onAccent} />
         </Pressable>
-        <T w={800} size={15} style={{ marginTop: 14 }}>
+        <T w={700} size={15} style={{ marginTop: 14 }}>
           {speech.listening ? 'Listening… tap to finish' : parse.isPending ? 'Reading…' : 'Tap and tell me what you ate'}
         </T>
         {heard ? (
-          <T w={600} size={14} color={t.text2} style={{ marginTop: 8, textAlign: 'center' }}>
+          <T w={400} size={13} color={t.ink2} style={{ marginTop: 8, textAlign: 'center' }}>
             “{heard}”
           </T>
         ) : (
-          <T w={600} size={12} color={t.text3} style={{ marginTop: 8, textAlign: 'center' }}>
+          <T w={400} size={13} color={t.muted} style={{ marginTop: 8, textAlign: 'center' }}>
             e.g. “two eggs, toast with butter, and a latte”
           </T>
         )}
       </View>
       {speech.error || error ? (
-        <T w={700} size={14} color={t.caution} style={{ marginTop: 4, textAlign: 'center' }}>
+        <T w={600} size={13} color={t.badInk} style={{ marginTop: 4, textAlign: 'center' }}>
           {speech.error || error}
         </T>
       ) : null}
@@ -744,7 +733,7 @@ function SpeakTab({ slot, date, onDone }: { slot: string; date: string; onDone: 
         <ParsedItemsConfirm items={items} setItems={setItems} slot={slot} date={date} onDone={onDone} />
       ) : items ? (
         <View style={{ marginTop: 12 }}>
-          <T w={700} color={t.text3} style={{ textAlign: 'center' }}>
+          <T w={600} color={t.muted} style={{ textAlign: 'center' }}>
             Nothing recognized — tap the mic and name each food with a rough amount.
           </T>
         </View>
@@ -798,7 +787,7 @@ function ReplaceItemSheet({
         fetchCompletion={(txt) => api.ai.complete(txt, 'food item being searched in a calorie tracker').then((r) => r.completion)}
       />
       {!searching ? (
-        <T w={600} size={13} color={t.text3} style={{ padding: 8 }}>
+        <T w={400} size={13} color={t.muted} style={{ padding: 8 }}>
           Search for the correct food — its calories come along, and the amount you set stays.
         </T>
       ) : (
@@ -815,7 +804,7 @@ function ReplaceItemSheet({
           ) : null}
           <SectionLabel style={{ marginBottom: 10 }}>Open Food Facts · per 100 g</SectionLabel>
           {off.isLoading ? (
-            <T w={700} color={t.text3} style={{ padding: 8 }}>
+            <T w={600} color={t.muted} style={{ padding: 8 }}>
               Searching…
             </T>
           ) : off.data && off.data.length ? (
@@ -825,7 +814,7 @@ function ReplaceItemSheet({
               ))}
             </Card>
           ) : (
-            <T w={700} color={t.text3} style={{ padding: 8 }}>
+            <T w={600} color={t.muted} style={{ padding: 8 }}>
               No matches — try a different name.
             </T>
           )}
@@ -858,7 +847,7 @@ function ScanTab({ onPick }: { onPick: (p: Picked) => void }) {
   return (
     <View>
       <BarcodeScanner onScan={handle} />
-      <T w={700} size={14} color={t.text3} style={{ textAlign: 'center', marginTop: 12 }}>
+      <T w={600} size={13} color={t.muted} style={{ textAlign: 'center', marginTop: 12 }}>
         {busy ? 'Looking it up…' : 'Point the camera at a product barcode.'}
       </T>
     </View>
@@ -957,42 +946,44 @@ function AmountSheet({
   return (
     <Sheet visible={!!picked} onClose={onClose} title={picked.name}>
       {picked.brand ? (
-        <T w={700} size={14} color={t.text3} style={{ marginBottom: 12, marginTop: -6 }}>
+        <T w={600} size={13} color={t.muted} style={{ marginBottom: 12, marginTop: -6 }}>
           {picked.brand}
         </T>
       ) : null}
 
       {/* count in grams or in her named pieces — one obvious toggle */}
-      <View style={{ flexDirection: 'row', gap: 4, padding: 4, backgroundColor: t.surface2, borderRadius: 14, borderWidth: 1, borderColor: t.hairline, marginBottom: canUnits ? 14 : 8 }}>
-        <UnitSeg label="Grams" on={effMode === 'grams' && field !== 'piece'} onPress={() => pickAmount('grams')} />
-        {canUnits ? <UnitSeg label={piecesLabel} on={effMode === 'servings' && field !== 'piece'} onPress={() => pickAmount('servings')} /> : null}
+      <View style={{ marginBottom: canUnits ? 14 : 8 }}>
+        <SegmentedControl
+          options={canUnits ? ['grams', 'servings'] : ['grams']}
+          labels={{ grams: 'Grams', servings: piecesLabel }}
+          value={field === 'piece' ? '' : effMode}
+          onChange={(m) => pickAmount(m as UnitMode)}
+        />
       </View>
       {!canUnits ? (
-        <Pressable onPress={() => pickAmount('servings')} hitSlop={6} style={{ marginBottom: 12 }}>
-          <T w={700} size={13} color={t.accentPress}>
-            Count by the piece instead (set a piece size) →
-          </T>
-        </Pressable>
+        <LinkButton onPress={() => pickAmount('servings')} style={{ alignSelf: 'flex-start', marginBottom: 4 }}>
+          Count by the piece instead (set a piece size) →
+        </LinkButton>
       ) : null}
 
       {/* the number being typed + live calories */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <T num w={800} size={34}>
+          <T num w={700} size={32}>
             {(field === 'piece' ? pieceEntry : entry) || '0'}
           </T>
-          <T w={800} size={15} color={t.text3}>
+          <T w={700} size={15} color={t.muted}>
             {field === 'piece' ? 'g per piece' : effMode === 'servings' ? unitWord : 'g'}
           </T>
         </View>
         {field === 'piece' ? null : (
-          <T num w={800} size={26} color={t.accentPress}>
+          <T num w={700} size={24}>
             {kcal} kcal
           </T>
         )}
       </View>
       {/* plain-language conversion line so grams ↔ pieces is never a mystery */}
-      <T w={700} size={13} color={t.text2} style={{ marginBottom: 12 }}>
+      <T w={600} size={13} color={t.ink2} style={{ marginBottom: 12 }}>
         {field === 'piece'
           ? `Setting the size of one ${unitName.trim() || 'piece'} — remembered for next time`
           : pieceG && count != null
@@ -1005,19 +996,19 @@ function AmountSheet({
         <>
           <SectionLabel style={{ marginBottom: 6 }}>Size of one piece (remembered)</SectionLabel>
           <View
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, marginBottom: 12, backgroundColor: field === 'piece' ? t.accentSoft : t.surface2, borderWidth: 1.5, borderColor: field === 'piece' ? t.accent : t.hairline }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingHorizontal: 12, borderRadius: Radius.field, marginBottom: 12, backgroundColor: field === 'piece' ? t.accentSoft : t.sunken, borderWidth: 1, borderColor: field === 'piece' ? t.accentInk : t.line }}
           >
-            <T w={700} size={14} color={t.text2}>
+            <T w={600} size={13} color={t.ink2}>
               1
             </T>
             <TextInput
               value={unitName}
               onChangeText={setUnitName}
               placeholder="piece (e.g. sausage)"
-              placeholderTextColor={t.text3}
-              style={{ flex: 1, fontFamily: Font[800], fontSize: 15, color: t.text, paddingVertical: 6 }}
+              placeholderTextColor={t.muted}
+              style={{ flex: 1, minWidth: 0, minHeight: Control, ...font(600), fontSize: FontSize.body, color: t.ink }}
             />
-            <T w={700} size={14} color={t.text2}>
+            <T w={600} size={13} color={t.ink2}>
               =
             </T>
             <Pressable
@@ -1025,10 +1016,9 @@ function AmountSheet({
                 setField('piece');
                 setFresh(true);
               }}
-              hitSlop={8}
-              style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 9, backgroundColor: t.surface, borderWidth: 1.5, borderColor: field === 'piece' ? t.accent : t.hairline }}
+              style={{ minHeight: Control, justifyContent: 'center', paddingHorizontal: 14, borderRadius: Radius.full, backgroundColor: t.surface, borderWidth: 1, borderColor: field === 'piece' ? t.accentInk : t.lineStrong }}
             >
-              <T w={800} size={15} color={field === 'piece' ? t.accentPress : t.text}>
+              <T w={700} size={15} color={field === 'piece' ? t.accentInk : t.ink}>
                 {pieceG != null ? `${trimNum(pieceG)} g` : 'set g'}
               </T>
             </Pressable>
@@ -1079,16 +1069,5 @@ function AmountSheet({
         </Button>
       )}
     </Sheet>
-  );
-}
-
-function UnitSeg({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  const t = useTheme();
-  return (
-    <Pressable onPress={onPress} style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: 11, backgroundColor: on ? t.accent : 'transparent' }}>
-      <T w={800} size={15} color={on ? '#fff' : t.text2}>
-        {label}
-      </T>
-    </Pressable>
   );
 }

@@ -4,12 +4,12 @@
 // measured maintenance (TDEE) once enough data exists.
 
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { fromDisplayWeight, LB_PER_KG, type Units } from '../lib/units';
-import { useTheme } from '../theme';
-import { Button, SegmentedControl, T } from './primitives';
+import { Radius, useTheme } from '../theme';
+import { Button, Chip, FieldLabel, SegmentedControl, T } from './primitives';
 import { Sheet, TextField } from './forms';
 
 const ACTIVITY: [string, number][] = [
@@ -90,13 +90,11 @@ export function CalorieCalculator({
 
   return (
     <Sheet visible={visible} onClose={onClose} title="Suggest a goal">
-      <T w={600} size={14} color={t.text2} style={{ marginTop: -6, marginBottom: 14 }}>
+      <T w={400} size={13} color={t.ink2} style={{ marginTop: -6, marginBottom: 14 }}>
         Just a starting point — you can always set your own number.
       </T>
 
-      <T w={800} size={12} color={t.text3} style={{ textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>
-        Sex
-      </T>
+      <FieldLabel>Sex</FieldLabel>
       <View style={{ marginBottom: 14 }}>
         <SegmentedControl options={['Female', 'Male']} value={sex === 'male' ? 'Male' : 'Female'} onChange={(o) => setSex(o === 'Male' ? 'male' : 'female')} />
       </View>
@@ -111,43 +109,33 @@ export function CalorieCalculator({
       </View>
       <TextField label="Current weight" value={weight} onChangeText={setWeight} keyboardType="numeric" suffix={units} />
 
-      <T w={800} size={12} color={t.text3} style={{ textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 }}>
-        Activity
-      </T>
+      <FieldLabel>Activity</FieldLabel>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         {ACTIVITY.map(([label, factor]) => {
           const on = activity === factor;
           return (
-            <Pressable
-              key={label}
-              onPress={() => setActivity(factor)}
-              style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 999, backgroundColor: on ? t.accent : t.surface2, borderWidth: on ? 0 : 1, borderColor: t.hairline }}
-            >
-              <T w={800} size={13} color={on ? '#fff' : t.text2}>
-                {label}
-              </T>
-            </Pressable>
+            <Chip key={label} active={on} onPress={() => setActivity(factor)}>
+              {label}
+            </Chip>
           );
         })}
       </View>
 
-      <T w={800} size={12} color={t.text3} style={{ textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 }}>
-        Target loss · {units}/week
-      </T>
+      <FieldLabel>Target loss · {units}/week</FieldLabel>
       <View style={{ marginBottom: 18 }}>
         <SegmentedControl options={rateOpts.map(String)} value={String(rate)} onChange={(o) => setRate(Number(o))} />
       </View>
 
       {valid ? (
-        <View style={{ padding: 16, borderRadius: 16, backgroundColor: t.accentSofter, marginBottom: 12 }}>
-          <T w={700} size={13} color={t.text2}>
-            Maintenance ≈ <T num w={800} size={13}>{tdee}</T> kcal · suggested goal
+        <View style={{ padding: 16, borderRadius: Radius.field, backgroundColor: t.sunken, marginBottom: 12 }}>
+          <T w={600} size={13} color={t.ink2}>
+            Maintenance ≈ <T num w={700} size={13}>{tdee}</T> kcal · suggested goal
           </T>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6, marginBottom: 12 }}>
-            <T num w={800} size={34} color={t.accentPress}>
+            <T num w={700} size={32} color={t.accentInk}>
               {formulaGoal}
             </T>
-            <T w={800} size={15} color={t.text2}>
+            <T w={700} size={15} color={t.ink2}>
               kcal / day
             </T>
           </View>
@@ -156,21 +144,21 @@ export function CalorieCalculator({
           </Button>
         </View>
       ) : (
-        <T w={600} size={14} color={t.text3} style={{ marginBottom: 12 }}>
+        <T w={400} size={13} color={t.muted} style={{ marginBottom: 12 }}>
           Fill in age, height and weight for a suggestion.
         </T>
       )}
 
       {empGoal != null ? (
-        <View style={{ padding: 16, borderRadius: 16, borderWidth: 1.5, borderColor: t.hairline }}>
-          <T w={700} size={13} color={t.text2}>
-            From your own data: maintenance ≈ <T num w={800} size={13}>{emp}</T> kcal
+        <View style={{ padding: 16, borderRadius: Radius.field, borderWidth: 1, borderColor: t.line }}>
+          <T w={600} size={13} color={t.ink2}>
+            From your own data: maintenance ≈ <T num w={700} size={13}>{emp}</T> kcal
           </T>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6, marginBottom: 12 }}>
-            <T num w={800} size={28}>
+            <T num w={700} size={28}>
               {empGoal}
             </T>
-            <T w={800} size={14} color={t.text2}>
+            <T w={700} size={13} color={t.ink2}>
               kcal / day
             </T>
           </View>

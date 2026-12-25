@@ -5,14 +5,14 @@ import { Pressable, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { applyNumberKey, BankLine, Button, CalorieRing, Card, CelebrationModal, Checkbox, Icon, MacroBar, NumberPad, ProgressBar, Screen, SectionLabel, Sheet, showToast, SuggestMealSheet, T } from '../components';
+import { applyNumberKey, BankLine, Button, CalorieRing, Card, CelebrationModal, Checkbox, Icon, MacroBar, NumberPad, ProgressBar, Screen, SectionLabel, Sheet, showToast, SuggestMealSheet, T, FieldLabel, IconButton, LinkButton, Tag } from '../components';
 import { api, type DashboardCycle, type Suggestion, type SupplementToday, type UsualMeal } from '../lib/api';
 import { CYCLE_END_LOGGED, CYCLE_SKIPPED, CYCLE_START_LOGGED, DAY_UNDER_GOAL, FIRST_LOG_OF_DAY, pick, WORKOUT_DONE } from '../lib/encouragement';
 import { markNudgeSeen, nudgeSeenToday } from '../lib/nudges';
 import { addDaysStr, slotForNow, todayStr } from '../lib/date';
 import { fmtWeight } from '../lib/units';
 import { openUrl } from '../lib/url';
-import { useTheme } from '../theme';
+import { Control, FontSize, Radius, useTheme } from '../theme';
 import type { RootTabParams } from '../navigation/types';
 
 type Nav = BottomTabNavigationProp<RootTabParams, 'Home'>;
@@ -78,7 +78,7 @@ export function HomeScreen() {
     return (
       <Screen>
         <View style={{ paddingTop: 80, alignItems: 'center' }}>
-          <T w={700} color={t.text3}>
+          <T w={600} color={t.muted}>
             {dash.isError ? "Can't reach the server — is it running?" : 'Loading…'}
           </T>
         </View>
@@ -101,28 +101,28 @@ export function HomeScreen() {
         {/* greeting */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 18 }}>
           <View>
-            <T w={700} size={16} color={t.text2}>
+            <T w={600} size={15} color={t.ink2}>
               {greeting()}
             </T>
-            <T w={800} size={30} style={{ letterSpacing: -0.5 }}>
+            <T w={700} size={24} style={{ letterSpacing: -0.5 }}>
               Hi, {s.display_name}
             </T>
           </View>
-          <View style={[{ width: 50, height: 50, borderRadius: 999, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }, t.shadowSm]}>
-            <Icon name="bell" size={24} color={t.text2} />
+          <View style={[{ width: 50, height: 50, borderRadius: Radius.full, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }, t.shadowCard]}>
+            <Icon name="bell" size={24} color={t.ink2} />
           </View>
         </View>
 
         {/* Once the day's recap is ready it's the exclusive top card; otherwise the check-in + usual meal show. */}
         {recap.data?.note ? (
-          <Card pad={18} style={{ marginBottom: 16, backgroundColor: t.accentSofter }}>
+          <Card pad={18} style={{ marginBottom: 16 }}>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-              <View style={{ width: 30, height: 30, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="trend" size={16} stroke={2.4} color="#fff" />
+              <View style={{ width: 30, height: 30, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="trend" size={16} color={t.ink2} />
               </View>
               <View style={{ flex: 1 }}>
                 <SectionLabel style={{ marginBottom: 4 }}>Today&rsquo;s recap</SectionLabel>
-                <T w={700} size={15} style={{ lineHeight: 22 }}>
+                <T w={600} size={15} style={{ lineHeight: 22 }}>
                   {recap.data.note}
                 </T>
               </View>
@@ -145,20 +145,17 @@ export function HomeScreen() {
         <Card pad={24} style={{ marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
             <SectionLabel>Today&rsquo;s calories</SectionLabel>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 11, borderRadius: 999, backgroundColor: over ? t.cautionSoft : t.successSoft }}>
-              <Icon name={over ? 'flame' : 'check'} size={14} stroke={2.6} color={over ? t.caution : t.success} />
-              <T w={800} size={13} color={over ? t.caution : t.success}>
-                {over ? 'A bit over today' : 'On track'}
-              </T>
-            </View>
+            <Tag tone={over ? 'warn' : 'good'} icon={over ? 'flame' : 'check'}>
+              {over ? 'A bit over today' : 'On track'}
+            </Tag>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 26 }}>
             <CalorieRing consumed={today.totals.kcal} goal={target} size={200} />
             <View style={{ flex: 1, gap: 14 }}>
               <Stat label="Eaten" value={Math.round(today.totals.kcal)} />
-              <View style={{ height: 1, backgroundColor: t.hairline }} />
+              <View style={{ height: 1, backgroundColor: t.line }} />
               <Stat label={banking ? 'Today’s target' : 'Goal'} value={target} />
-              <View style={{ height: 1, backgroundColor: t.hairline }} />
+              <View style={{ height: 1, backgroundColor: t.line }} />
               <Stat label="Left" value={remaining} muted />
             </View>
           </View>
@@ -183,33 +180,29 @@ export function HomeScreen() {
         <Card pad={20} style={{ marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <SectionLabel>Today&rsquo;s meals</SectionLabel>
-            <Pressable onPress={() => nav.navigate('Food', { screen: 'FoodDay' })} hitSlop={8}>
-              <T w={800} size={13} color={t.accentPress}>
-                View day →
-              </T>
-            </Pressable>
+            <LinkButton onPress={() => nav.navigate('Food', { screen: 'FoodDay' })} style={{ marginVertical: -10 }}>
+              View day →
+            </LinkButton>
           </View>
           {MEALS.map(({ key, label }, mi) => {
             const items = today.slots?.[key] ?? [];
             const sub = Math.round(today.slot_kcal?.[key] ?? 0);
             const done = !!today.slots_complete?.[key];
             return (
-              <View key={key} style={{ paddingVertical: 10, borderBottomWidth: mi === MEALS.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
+              <View key={key} style={{ paddingVertical: 10, borderBottomWidth: mi === MEALS.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Pressable onPress={() => mealComplete.mutate({ slot: key, on: !done })} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1, minWidth: 0 }}>
+                  <Pressable onPress={() => mealComplete.mutate({ slot: key, on: !done })} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1, minWidth: 0, minHeight: Control }}>
                     <Checkbox checked={done} size={22} />
-                    <T w={800} size={15} color={done ? t.text3 : t.text}>
+                    <T w={700} size={15} color={done ? t.muted : t.ink}>
                       {label}
                     </T>
                     {sub ? (
-                      <T num w={700} size={13} color={t.text3}>
+                      <T num w={600} size={13} color={t.muted}>
                         {sub} kcal
                       </T>
                     ) : null}
                   </Pressable>
-                  <Pressable onPress={() => addTo(key)} hitSlop={8} style={{ width: 38, height: 38, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="plus" size={19} stroke={2.6} color={t.accentPress} />
-                  </Pressable>
+                  <IconButton icon="plus" onPress={() => addTo(key)} />
                 </View>
                 {items.map((it) => (
                   <Pressable
@@ -217,11 +210,11 @@ export function HomeScreen() {
                     onPress={() => nav.navigate('Food', { screen: 'FoodDay' })}
                     style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, paddingLeft: 31 }}
                   >
-                    <T w={700} size={14} color={t.text2} numberOfLines={1} style={{ flex: 1, paddingRight: 10 }}>
+                    <T w={600} size={13} color={t.ink2} numberOfLines={1} style={{ flex: 1, paddingRight: 10 }}>
                       {it.name}
-                      {it.eating_out ? ' 🍔' : ''} <T w={600} size={12} color={t.text3}>· {Math.round(it.grams)} g</T>
+                      {it.eating_out ? ' 🍔' : ''} <T w={400} size={13} color={t.muted}>· {Math.round(it.grams)} g</T>
                     </T>
-                    <T num w={800} size={14}>
+                    <T num w={700} size={13}>
                       {Math.round(it.kcal)}
                     </T>
                   </Pressable>
@@ -245,16 +238,16 @@ export function HomeScreen() {
             {goal.current_trend != null ? (
               <>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 4 }}>
-                  <T num w={800} size={34}>
+                  <T num w={700} size={32}>
                     {fmtWeight(goal.current_trend, s.units)}
                   </T>
-                  <T w={800} size={15} color={t.text2}>
+                  <T w={700} size={15} color={t.ink2}>
                     {s.units}
                   </T>
                   {goal.lost != null && goal.lost > 0 ? (
                     <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                      <Icon name="trend" size={15} stroke={2.4} color={t.success} />
-                      <T w={800} size={13} color={t.success}>
+                      <Icon name="trend" size={15} color={t.goodInk} />
+                      <T w={700} size={13} color={t.goodInk}>
                         −{fmtWeight(goal.lost, s.units)}
                       </T>
                     </View>
@@ -262,20 +255,20 @@ export function HomeScreen() {
                 </View>
                 {goal.pct != null ? (
                   <>
-                    <T w={700} size={13} color={t.text2} style={{ marginBottom: 12 }}>
-                      You&rsquo;re <T w={800} size={13} color={t.accentPress}>{goal.pct}% there</T>
+                    <T w={600} size={13} color={t.ink2} style={{ marginBottom: 12 }}>
+                      You&rsquo;re <T w={700} size={13} color={t.accentInk}>{goal.pct}% there</T>
                       {goal.remaining != null && goal.remaining > 0 ? ` · ${fmtWeight(goal.remaining, s.units)} ${s.units} to go` : ''}
                     </T>
                     <ProgressBar value={goal.pct} max={100} height={10} />
                   </>
                 ) : (
-                  <T w={700} size={13} color={t.text3}>Set a target in Settings to track progress.</T>
+                  <T w={600} size={13} color={t.muted}>Set a target in Settings to track progress.</T>
                 )}
               </>
             ) : (
-              <Pressable onPress={() => nav.navigate('Weight', { screen: 'LogWeight' })}>
-                <T w={700} size={14} color={t.text2}>Log your first weight to start tracking →</T>
-              </Pressable>
+              <LinkButton onPress={() => nav.navigate('Weight', { screen: 'LogWeight' })} style={{ alignSelf: 'flex-start' }}>
+                Log your first weight to start tracking →
+              </LinkButton>
             )}
           </Card>
 
@@ -288,19 +281,19 @@ export function HomeScreen() {
                 <SectionLabel style={{ marginBottom: 14 }}>{tomorrow ? 'Tomorrow’s workout' : 'Today’s workout'}</SectionLabel>
                 {d.workout ? (
                   <>
-                    <T w={800} size={18} style={{ marginBottom: 4 }} numberOfLines={2}>
+                    <T w={700} size={18} style={{ marginBottom: 4 }} numberOfLines={2}>
                       {d.workout.title}
                     </T>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 }}>
-                      <Icon name="activity" size={15} stroke={2.4} color={t.text2} />
-                      <T w={700} size={13} color={t.text2}>
+                      <Icon name="activity" size={15} color={t.ink2} />
+                      <T w={600} size={13} color={t.ink2}>
                         {tomorrow ? 'Tomorrow' : d.workout.planned_minutes ? `${d.workout.planned_minutes} min` : 'Workout'}
                         {tomorrow && d.workout.planned_minutes ? ` · ${d.workout.planned_minutes} min` : ''}
                       </T>
                     </View>
-                    <View style={{ flexDirection: 'row', gap: 9 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
                       {d.workout.external_url ? (
-                        <View style={{ flex: 1 }}>
+                        <View style={{ flexGrow: 1, minWidth: 110 }}>
                           <Button variant="soft" icon="link" size="sm" full onPress={() => openUrl(d.workout!.external_url)}>
                             Open
                           </Button>
@@ -308,7 +301,7 @@ export function HomeScreen() {
                       ) : null}
                       {/* don't let a future workout be marked done from Home */}
                       {!tomorrow ? (
-                        <View style={{ flex: 1 }}>
+                        <View style={{ flexGrow: 1, minWidth: 110 }}>
                           <Button variant="success" icon="check" size="sm" full onPress={() => complete.mutate(d.workout!.id)}>
                             Done
                           </Button>
@@ -317,7 +310,7 @@ export function HomeScreen() {
                     </View>
                   </>
                 ) : (
-                  <T w={700} size={14} color={t.text3} style={{ paddingVertical: 8 }}>
+                  <T w={600} size={13} color={t.muted} style={{ paddingVertical: 8 }}>
                     No workout planned today. Rest up or add one in Activity.
                   </T>
                 )}
@@ -377,14 +370,14 @@ function SupplementsCard() {
     <Card pad={20} style={{ marginBottom: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <SectionLabel>Vitamins &amp; meds</SectionLabel>
-        <T num w={800} size={13} color={done === q.data.length ? t.success : t.text3}>
+        <T num w={700} size={13} color={done === q.data.length ? t.goodInk : t.muted}>
           {done}/{q.data.length} {done === q.data.length ? '✓' : ''}
         </T>
       </View>
       {q.data.map((s, i) => (
-        <Pressable key={s.id} onPress={() => onToggle(s)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: i === q.data!.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
+        <Pressable key={s.id} onPress={() => onToggle(s)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: Control, paddingVertical: 10, borderBottomWidth: i === q.data!.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
           <Checkbox checked={!!s.taken} />
-          <T w={700} size={15} color={s.taken ? t.text3 : t.text} style={{ flex: 1, textDecorationLine: s.taken ? 'line-through' : 'none' }}>
+          <T w={600} size={15} color={s.taken ? t.muted : t.ink} style={{ flex: 1, textDecorationLine: s.taken ? 'line-through' : 'none' }}>
             {s.name}
           </T>
         </Pressable>
@@ -398,12 +391,12 @@ function CheckinCard() {
   const c = useQuery({ queryKey: ['checkin'], queryFn: api.ai.checkin, staleTime: 60 * 60 * 1000 });
   if (!c.data?.note) return null;
   return (
-    <Card pad={18} style={{ marginBottom: 16, backgroundColor: t.accentSofter }}>
+    <Card pad={18} style={{ marginBottom: 16 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-        <View style={{ width: 30, height: 30, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="star" size={16} color="#fff" fill="#fff" />
+        <View style={{ width: 30, height: 30, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="star" size={16} color={t.ink2} fill={t.ink2} />
         </View>
-        <T w={700} size={15} style={{ flex: 1, lineHeight: 22 }}>
+        <T w={600} size={15} style={{ flex: 1, lineHeight: 22 }}>
           {c.data.note}
         </T>
       </View>
@@ -444,10 +437,10 @@ function QuickLogSuggestions({ slot, onAdd, firstOfDay }: { slot: string; onAdd:
     if (!firstOfDay || sugg.isLoading) return null;
     return (
       <Card pad={18} style={{ marginBottom: 16 }}>
-        <T w={800} size={16} style={{ marginBottom: 4 }}>
+        <T w={700} size={15} style={{ marginBottom: 4 }}>
           {SLOT_INVITE[slot] ?? 'What did you have?'}
         </T>
-        <T w={600} size={13} color={t.text3} style={{ marginBottom: 12 }}>
+        <T w={400} size={13} color={t.muted} style={{ marginBottom: 12 }}>
           Nothing logged yet — it only takes a couple of taps.
         </T>
         <Button full icon="plus" onPress={onAdd}>
@@ -462,19 +455,17 @@ function QuickLogSuggestions({ slot, onAdd, firstOfDay }: { slot: string; onAdd:
       {top.map((f, i) => {
         const grams = f.last_grams ?? f.serving_g ?? 100;
         return (
-          <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: i === top.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
+          <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: i === top.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <T w={800} size={15} numberOfLines={1}>
+              <T w={700} size={15} numberOfLines={1}>
                 {f.name}
               </T>
-              <T w={700} size={12} color={t.text3} numberOfLines={1}>
+              <T w={600} size={13} color={t.muted} numberOfLines={1}>
                 {Math.round(grams)} g · {Math.round((f.kcal_100g * grams) / 100)} kcal
                 {f.reason ? ` · ${f.reason}` : ''}
               </T>
             </View>
-            <Pressable onPress={() => add.mutate(f)} hitSlop={8} style={{ width: 44, height: 44, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="plus" size={22} stroke={2.8} color="#fff" />
-            </Pressable>
+            <IconButton icon="plus" onPress={() => add.mutate(f)} />
           </View>
         );
       })}
@@ -505,9 +496,9 @@ function CyclePromptCard({ cycle }: { cycle: DashboardCycle }) {
   const isStart = cycle.prompt === 'start';
 
   return (
-    <Card pad={18} style={{ marginBottom: 16, backgroundColor: t.accentSofter }}>
+    <Card pad={18} style={{ marginBottom: 16 }}>
       <SectionLabel style={{ marginBottom: 6 }}>{isStart ? 'Did your period start today?' : 'Did your period finish today?'}</SectionLabel>
-      <T w={700} size={14} color={t.text2} style={{ marginBottom: 14, lineHeight: 20 }}>
+      <T w={600} size={13} color={t.ink2} style={{ marginBottom: 14, lineHeight: 20 }}>
         {isStart
           ? cycle.is_late
             ? 'It was expected a little while ago — bodies keep their own calendars 🐾'
@@ -566,14 +557,14 @@ function UsualMealCard({ meal }: { meal: UsualMeal }) {
     qc.invalidateQueries({ queryKey: ['foodlog'] });
   };
   return (
-    <Card pad={18} style={{ marginBottom: 16, backgroundColor: t.accentSofter }}>
+    <Card pad={18} style={{ marginBottom: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
         <SectionLabel>Having your usual {SLOT_NOUN[meal.slot] ?? meal.slot}?</SectionLabel>
-        <T num w={800} size={15} color={t.accentPress}>
+        <T num w={700} size={15}>
           {total} kcal
         </T>
       </View>
-      <T w={700} size={14} color={t.text2} numberOfLines={2} style={{ marginBottom: 14, lineHeight: 20 }}>
+      <T w={600} size={13} color={t.ink2} numberOfLines={2} style={{ marginBottom: 14, lineHeight: 20 }}>
         {meal.items.map((i) => i.name).join(' · ')}
       </T>
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -630,26 +621,22 @@ function UsualMealSheet({ visible, meal, onClose, onLog }: { visible: boolean; m
         const g = Number(it.gramsStr) || 0;
         return (
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
-            <Pressable onPress={() => toggle(i)} hitSlop={6}>
-              <View style={{ width: 24, height: 24, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: it.on ? t.accent : 'transparent', borderWidth: it.on ? 0 : 1.8, borderColor: t.hairline }}>
-                {it.on ? <Icon name="check" size={15} stroke={3} color="#fff" /> : null}
-              </View>
-            </Pressable>
-            <T w={700} size={15} color={it.on ? t.text : t.text3} numberOfLines={1} style={{ flex: 1 }}>
+            <Checkbox checked={it.on} onToggle={() => toggle(i)} size={24} />
+            <T w={600} size={15} color={it.on ? t.ink : t.muted} numberOfLines={1} style={{ flex: 1 }}>
               {it.name}
             </T>
             <Pressable
               onPress={() => focus(i)}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: active === i ? t.accentSoft : t.surface, borderWidth: 1.5, borderColor: active === i ? t.accent : t.hairline, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: active === i ? t.accentSoft : t.surface, borderWidth: 1, borderColor: active === i ? t.accentInk : t.lineStrong, borderRadius: Radius.field, paddingHorizontal: 10, minHeight: Control }}
             >
-              <T num w={800} size={15}>
+              <T num w={700} size={15}>
                 {it.gramsStr || '0'}
               </T>
-              <T w={700} size={11} color={t.text3}>
+              <T w={600} size={12} color={t.muted}>
                 g
               </T>
             </Pressable>
-            <T num w={800} size={14} color={t.text3} style={{ width: 42, textAlign: 'right' }}>
+            <T num w={700} size={13} color={t.muted} style={{ width: 42, textAlign: 'right' }}>
               {Math.round((it.kcal_100g * g) / 100)}
             </T>
           </View>
@@ -657,7 +644,7 @@ function UsualMealSheet({ visible, meal, onClose, onLog }: { visible: boolean; m
       })}
       <View style={{ marginTop: 8, marginBottom: 14 }}>
         {active == null ? (
-          <T w={600} size={13} color={t.text3} style={{ textAlign: 'center', marginBottom: 8 }}>
+          <T w={400} size={13} color={t.muted} style={{ textAlign: 'center', marginBottom: 8 }}>
             Tap a gram value to adjust · uncheck to skip
           </T>
         ) : null}
@@ -681,8 +668,8 @@ function Stat({ label, value, muted }: { label: string; value: number; muted?: b
   const t = useTheme();
   return (
     <View>
-      <SectionLabel>{label}</SectionLabel>
-      <T num w={800} size={26} color={muted ? t.text2 : t.text}>
+      <FieldLabel style={{ marginBottom: 0 }}>{label}</FieldLabel>
+      <T num w={700} size={FontSize.stat} color={muted ? t.ink2 : t.ink}>
         {value}
       </T>
     </View>

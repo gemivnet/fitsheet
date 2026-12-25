@@ -44,11 +44,11 @@ export function NotesScreen() {
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                 <T size={18}>{emojiFor(n.mood)}</T>
-                <T w={800} size={13} color={t.text3}>
+                <T w={700} size={13} color={t.muted}>
                   {prettyDate(n.note_date)}
                 </T>
               </View>
-              <T w={600} size={15} style={{ lineHeight: 22 }}>
+              <T w={400} size={15} style={{ lineHeight: 22 }}>
                 {n.body}
               </T>
             </Pressable>

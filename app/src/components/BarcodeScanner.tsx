@@ -4,7 +4,7 @@
 import React, { useRef } from 'react';
 import { View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useTheme } from '../theme';
+import { Media, Radius, useTheme } from '../theme';
 import { Button, T } from './primitives';
 
 export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
@@ -20,11 +20,11 @@ export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
     }
   };
 
-  if (!perm) return <T w={700} color={t.text3}>Checking camera…</T>;
+  if (!perm) return <T w={600} color={t.muted}>Checking camera…</T>;
   if (!perm.granted) {
     return (
       <View>
-        <T w={700} size={15} style={{ marginBottom: 12 }}>
+        <T w={600} size={15} style={{ marginBottom: 12 }}>
           Allow camera access to scan barcodes.
         </T>
         <Button icon="camera" onPress={requestPerm}>
@@ -34,7 +34,7 @@ export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
     );
   }
   return (
-    <View style={{ height: 280, borderRadius: 20, overflow: 'hidden', backgroundColor: '#000' }}>
+    <View style={{ height: 280, borderRadius: Radius.card, overflow: 'hidden', backgroundColor: Media.bg }}>
       <CameraView style={{ flex: 1 }} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }} onBarcodeScanned={handle} />
     </View>
   );

@@ -1,17 +1,17 @@
 // RecipesScreen.tsx — a browsable gallery of low-cal meal ideas with approx calories & cook time.
 
 import React, { useCallback, useState } from 'react';
-import { Image, Pressable, Switch, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Chip, EmptyState, Icon, Screen, ScreenHeader, SectionLabel, SegmentedControl, Sheet, showToast, T, TextField } from '../components';
+import { Button, Card, Chip, EmptyState, Icon, Screen, ScreenHeader, SectionLabel, SegmentedControl, Sheet, showToast, T, TextField, LinkButton, Tag, Toggle } from '../components';
 import { api, fileUrl, type Recipe } from '../lib/api';
 import { appendImage } from '../lib/upload';
 import { confirmAction } from '../lib/dialog';
 import { slotForNow, todayStr } from '../lib/date';
-import { useTheme } from '../theme';
+import { Control, FontSize, Radius, useTheme } from '../theme';
 
 const BANDS: Record<string, string> = { under_30: '< 30 min', '30_60': '30–60 min', over_60: '1 hr+' };
 const BAND_KEYS = ['under_30', '30_60', 'over_60'];
@@ -50,34 +50,29 @@ export function RecipesScreen() {
               style={{ width: '48%' }}
             >
               <Card pad={0} style={{ overflow: 'hidden' }}>
-                <View style={{ height: 110, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ height: 110, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
                   {r.photo ? (
                     <Image source={{ uri: fileUrl(`/api/recipes/${r.id}/file`) }} style={{ width: '100%', height: '100%' }} />
                   ) : (
-                    <Icon name="food" size={30} color={t.text3} />
+                    <Icon name="food" size={30} color={t.muted} />
                   )}
                   <Pressable
                     onPress={() => fav.mutate(r.id)}
-                    hitSlop={8}
-                    style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ position: 'absolute', top: 6, right: 6, width: Control, height: Control, borderRadius: Radius.full, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <Icon name="star" size={17} color={r.is_favorite ? t.accent : t.text3} fill={r.is_favorite ? t.accent : 'none'} />
+                    <Icon name="star" size={17} color={r.is_favorite ? t.accentInk : t.muted} fill={r.is_favorite ? t.accentInk : 'none'} />
                   </Pressable>
                 </View>
                 <View style={{ padding: 12 }}>
-                  <T w={800} size={15} numberOfLines={1}>
+                  <T w={700} size={15} numberOfLines={1}>
                     {r.name}
                   </T>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
                     {r.approx_kcal ? (
-                      <View style={{ backgroundColor: t.accentSoft, paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999 }}>
-                        <T num w={800} size={12} color={t.accentPress}>
-                          ~{r.approx_kcal} kcal
-                        </T>
-                      </View>
+                      <Tag>~{r.approx_kcal} kcal</Tag>
                     ) : null}
                     {r.cook_band ? (
-                      <T w={700} size={12} color={t.text3}>
+                      <T w={600} size={13} color={t.muted}>
                         {BANDS[r.cook_band] ?? r.cook_band}
                       </T>
                     ) : null}
@@ -85,11 +80,7 @@ export function RecipesScreen() {
                   {tags(r).length ? (
                     <View style={{ flexDirection: 'row', gap: 4, marginTop: 6, flexWrap: 'wrap' }}>
                       {tags(r).slice(0, 2).map((tag) => (
-                        <View key={tag} style={{ backgroundColor: t.surface2, paddingVertical: 2, paddingHorizontal: 7, borderRadius: 999 }}>
-                          <T w={700} size={11} color={t.text2}>
-                            {tag}
-                          </T>
-                        </View>
+                        <Tag key={tag}>{tag}</Tag>
                       ))}
                     </View>
                   ) : null}
@@ -161,27 +152,19 @@ function RecipeDetailSheet({ recipe, onClose, onChanged, onDelete }: { recipe: R
     <Sheet visible={!!recipe} onClose={onClose} title={recipe.name}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
         {recipe.approx_kcal ? (
-          <View style={{ backgroundColor: t.accentSoft, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999 }}>
-            <T num w={800} size={13} color={t.accentPress}>
-              ~{recipe.approx_kcal} kcal
-            </T>
-          </View>
+          <Tag>~{recipe.approx_kcal} kcal</Tag>
         ) : null}
         {recipe.cook_band ? (
-          <T w={700} size={13} color={t.text3}>
+          <T w={600} size={13} color={t.muted}>
             {BANDS[recipe.cook_band] ?? recipe.cook_band}
           </T>
         ) : null}
         {tags.map((tag) => (
-          <View key={tag} style={{ backgroundColor: t.surface2, paddingVertical: 4, paddingHorizontal: 9, borderRadius: 999 }}>
-            <T w={700} size={12} color={t.text2}>
-              {tag}
-            </T>
-          </View>
+          <Tag key={tag}>{tag}</Tag>
         ))}
       </View>
       {recipe.ingredients ? (
-        <T w={600} size={14} color={t.text2} style={{ lineHeight: 21, marginBottom: 16 }}>
+        <T w={400} size={13} color={t.ink2} style={{ lineHeight: 21, marginBottom: 16 }}>
           {recipe.ingredients}
         </T>
       ) : null}
@@ -197,11 +180,9 @@ function RecipeDetailSheet({ recipe, onClose, onChanged, onDelete }: { recipe: R
           </Button>
         </View>
       </View>
-      <Pressable onPress={() => onDelete(recipe)} style={{ alignItems: 'center', paddingVertical: 14 }}>
-        <T w={800} size={15} color={t.caution}>
-          Delete recipe
-        </T>
-      </Pressable>
+      <LinkButton tone="bad" size={FontSize.body} onPress={() => onDelete(recipe)} style={{ alignSelf: 'center', marginTop: 4 }}>
+        Delete recipe
+      </LinkButton>
     </Sheet>
   );
 }
@@ -341,16 +322,16 @@ function RecipeForm({ visible, initial, onClose, onSaved }: { visible: boolean; 
           ) : source === 'link' ? (
             <TextField label="Recipe URL" value={url} onChangeText={setUrl} placeholder="https://…" />
           ) : source === 'pdf' ? (
-            <T w={600} size={13} color={t.text3} style={{ marginBottom: 12 }}>
+            <T w={400} size={13} color={t.muted} style={{ marginBottom: 12 }}>
               Pick a PDF and Marmalade will read the recipe out of it.
             </T>
           ) : (
             <>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <T w={700} size={14} color={t.text2}>
+                <T w={600} size={13} color={t.ink2}>
                   Use what I have left today
                 </T>
-                <Switch value={useRemaining} onValueChange={setUseRemaining} trackColor={{ true: t.accent }} />
+                <Toggle value={useRemaining} onValueChange={setUseRemaining} />
               </View>
               {!useRemaining ? (
                 <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -381,9 +362,9 @@ function RecipeForm({ visible, initial, onClose, onSaved }: { visible: boolean; 
       <TextField label="Tags (comma separated)" value={tags} onChangeText={setTags} placeholder="low-cal, high-protein" />
       <TextField label="Ingredients / notes" value={ingredients} onChangeText={setIngredients} placeholder="What's in it…" multiline />
       {!editMode ? (
-        <Pressable onPress={pickPhoto} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: t.hairline, marginBottom: 16 }}>
-          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: 48, height: 48, borderRadius: 10 }} /> : <Icon name="camera" size={22} color={t.accentPress} />}
-          <T w={800} size={15} color={t.text2}>
+        <Pressable onPress={pickPhoto} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.field, borderWidth: 1, borderColor: t.lineStrong, marginBottom: 16 }}>
+          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: 48, height: 48, borderRadius: 10 }} /> : <Icon name="camera" size={22} color={t.accentInk} />}
+          <T w={700} size={15} color={t.ink2}>
             {photoUri ? 'Photo added' : 'Add a photo (optional)'}
           </T>
         </Pressable>

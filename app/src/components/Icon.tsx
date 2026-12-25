@@ -46,9 +46,9 @@ export function Icon({
   fill?: string;
 }) {
   const theme = useTheme();
-  const c = color ?? theme.text;
+  const c = color ?? theme.ink;
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={c} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={c} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
       <Path d={ICONS[name]} />
     </Svg>
   );

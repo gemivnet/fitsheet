@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
-import { Font, useTheme } from '../theme';
+import { fontFamily, useTheme } from '../theme';
 
 export interface WeightPoint {
   x: number;
@@ -51,30 +51,30 @@ export function WeightChart({
         <Svg width={width} height={height}>
           <Defs>
             <LinearGradient id="fsArea" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={t.accent} stopOpacity={0.18} />
-              <Stop offset="1" stopColor={t.accent} stopOpacity={0} />
+              <Stop offset="0" stopColor={t.dataBlue} stopOpacity={0.14} />
+              <Stop offset="1" stopColor={t.dataBlue} stopOpacity={0} />
             </LinearGradient>
           </Defs>
           {goal != null ? (
             <>
-              <Line x1={pad.l} x2={width - pad.r} y1={Y(goal)} y2={Y(goal)} stroke={t.success} strokeWidth={2} strokeDasharray="2 6" strokeLinecap="round" opacity={0.8} />
-              <SvgText x={width - pad.r} y={Y(goal) - 7} textAnchor="end" fontSize={12} fontFamily={Font[800]} fill={t.success}>
+              <Line x1={pad.l} x2={width - pad.r} y1={Y(goal)} y2={Y(goal)} stroke={t.dataNeutral} strokeWidth={2} strokeDasharray="6 4" />
+              <SvgText x={width - pad.r} y={Y(goal) - 7} textAnchor="end" fontSize={12} fontFamily={fontFamily} fontWeight="400" fill={t.muted}>
                 goal
               </SvgText>
             </>
           ) : null}
           <Path d={areaPath} fill="url(#fsArea)" />
-          <Path d={trendPath} fill="none" stroke={t.chartTrend} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d={trendPath} fill="none" stroke={t.dataBlue} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
           {data.map((d, i) => (
-            <Circle key={i} cx={X(i)} cy={Y(d.raw)} r={3.2} fill={t.surface} stroke={t.chartRaw} strokeWidth={2} />
+            <Circle key={i} cx={X(i)} cy={Y(d.raw)} r={3.2} fill={t.surface} stroke={t.dataNeutral} strokeWidth={2} />
           ))}
-          <Circle cx={X(data.length - 1)} cy={Y(data[data.length - 1].trend)} r={6} fill={t.accent} stroke={t.surface} strokeWidth={3} />
+          <Circle cx={X(data.length - 1)} cy={Y(data[data.length - 1].trend)} r={6} fill={t.dataBlue} stroke={t.surface} strokeWidth={3} />
           {labeled && fmtY ? (
             <>
-              <SvgText x={2} y={Y(maxY - 1) + 4} fontSize={11} fontFamily={Font[700]} fill={t.text3}>
+              <SvgText x={2} y={Y(maxY - 1) + 4} fontSize={12} fontFamily={fontFamily} fill={t.muted}>
                 {fmtY(maxY - 1)}
               </SvgText>
-              <SvgText x={2} y={Y(minY + 1) + 4} fontSize={11} fontFamily={Font[700]} fill={t.text3}>
+              <SvgText x={2} y={Y(minY + 1) + 4} fontSize={12} fontFamily={fontFamily} fill={t.muted}>
                 {fmtY(minY + 1)}
               </SvgText>
             </>
@@ -85,9 +85,9 @@ export function WeightChart({
               x={X(i)}
               y={height - 6}
               textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}
-              fontSize={11}
-              fontFamily={Font[700]}
-              fill={t.text3}
+              fontSize={12}
+              fontFamily={fontFamily}
+              fill={t.muted}
             >
               {monthDay(data[i].date!)}
             </SvgText>

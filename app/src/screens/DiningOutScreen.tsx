@@ -8,12 +8,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AutocompleteField, Button, Card, Checkbox, Chip, Icon, Screen, SectionLabel, Sheet, showToast, T, TextField } from '../components';
+import { AutocompleteField, Button, Card, Checkbox, Chip, Icon, Screen, SectionLabel, Sheet, showToast, T, TextField, LinkButton, SegmentedControl, Tag } from '../components';
 import { api, apiBase, type Food, type ItemModifier, type MenuItem } from '../lib/api';
 import { notify } from '../lib/dialog';
 import { fuzzy } from '../lib/search';
 import { per100g } from '../lib/portion';
-import { FontSize, Space, useTheme } from '../theme';
+import { Control, FontSize, Radius, Space, useTheme } from '../theme';
 import type { FoodStackParams } from '../navigation/types';
 
 const MEALS: { key: string; label: string }[] = [
@@ -285,7 +285,7 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
         autoCapitalize="words"
       />
       {restaurants.data && restaurants.data.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space[2], marginTop: -4, marginBottom: Space[3.5] }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space[2], marginTop: -4, marginBottom: Space[4] }}>
           {restaurants.data.map((r) => (
             <Chip key={r.restaurant} active={norm(rest) === norm(r.restaurant)} onPress={() => setRestaurant(r.restaurant)}>
               {r.restaurant}
@@ -295,7 +295,7 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
       ) : null}
 
       {rest.length === 0 ? (
-        <T w={600} size={FontSize.meta} color={t.text3} style={{ padding: Space[2] }}>
+        <T w={400} size={FontSize.small} color={t.muted} style={{ padding: Space[2] }}>
           Pick a restaurant to see its menu and build your order.
         </T>
       ) : (
@@ -303,24 +303,24 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
           {/* saved orders — one-tap re-log */}
           {saved.data && saved.data.length ? (
             <View style={{ marginBottom: Space[4] }}>
-              <SectionLabel style={{ marginBottom: Space[2.5] }}>Saved orders</SectionLabel>
+              <SectionLabel style={{ marginBottom: Space[3] }}>Saved orders</SectionLabel>
               <Card pad={6}>
                 {saved.data.map((f, i) => (
                   <Pressable
                     key={f.id}
                     onPress={() => quickLogSaved(f)}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3], padding: Space[3], borderBottomWidth: i === saved.data!.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3], padding: Space[3], borderBottomWidth: i === saved.data!.length - 1 ? 0 : 1, borderBottomColor: t.line }}
                   >
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <T w={800} size={FontSize.body} numberOfLines={1}>
+                      <T w={700} size={FontSize.body} numberOfLines={1}>
                         {f.name}
                       </T>
-                      <T num w={700} size={FontSize.caption} color={t.text3}>
+                      <T num w={600} size={FontSize.small} color={t.muted}>
                         {Math.round((f.kcal_100g * (f.serving_g ?? 100)) / 100)} kcal
                       </T>
                     </View>
-                    <View style={{ width: 34, height: 34, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name="plus" size={18} stroke={2.8} color="#fff" />
+                    <View style={{ width: 34, height: 34, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="plus" size={18} color={t.ink} />
                     </View>
                   </Pressable>
                 ))}
@@ -329,33 +329,31 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
           ) : null}
 
           {/* menu header + source + refresh */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Space[2.5] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Space[3] }}>
             <SectionLabel>Menu</SectionLabel>
-            <Pressable onPress={() => streamMenu(true)} hitSlop={8} disabled={building}>
-              <T w={800} size={FontSize.label} color={t.accentPress}>
-                {building ? 'Loading…' : 'Refresh from web'}
-              </T>
-            </Pressable>
+            <LinkButton onPress={() => streamMenu(true)} disabled={building}>
+              {building ? 'Loading…' : 'Refresh from web'}
+            </LinkButton>
           </View>
           {sourceUrls.length || items.some((it) => it.confidence === 'official') ? (
-            <Pressable onPress={() => sourceUrls[0] && Linking.openURL(sourceUrls[0])} disabled={!sourceUrls.length} style={{ marginBottom: Space[2.5] }}>
-              <T w={700} size={FontSize.caption} color={t.text3}>
+            <Pressable onPress={() => sourceUrls[0] && Linking.openURL(sourceUrls[0])} disabled={!sourceUrls.length} style={{ marginBottom: Space[2], minHeight: sourceUrls.length ? Control : undefined, justifyContent: 'center' }}>
+              <T w={600} size={FontSize.small} color={t.muted}>
                 {sourceUrls.length ? `Official nutrition · ${host(sourceUrls[0])} ↗` : 'Official nutrition'}
               </T>
             </Pressable>
           ) : null}
 
           {building ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space[2.5], marginBottom: Space[2.5] }}>
-              <ActivityIndicator color={t.accent} />
-              <T w={800} size={FontSize.meta} color={t.text2} style={{ flexShrink: 1 }} numberOfLines={2}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3], marginBottom: Space[3] }}>
+              <ActivityIndicator color={t.accentInk} />
+              <T w={700} size={FontSize.small} color={t.ink2} style={{ flexShrink: 1 }} numberOfLines={2}>
                 {status || 'Looking up the menu…'}
               </T>
             </View>
           ) : null}
 
           {error ? (
-            <T w={700} size={FontSize.meta} color={t.caution} style={{ marginBottom: Space[2] }}>
+            <T w={600} size={FontSize.small} color={t.badInk} style={{ marginBottom: Space[2] }}>
               {error}
             </T>
           ) : null}
@@ -369,38 +367,38 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
                   <Pressable
                     key={`${it.name}-${i}`}
                     onPress={() => openCustomize(it)}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3], padding: Space[3], borderBottomWidth: i === shownItems.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3], padding: Space[3], borderBottomWidth: i === shownItems.length - 1 ? 0 : 1, borderBottomColor: t.line }}
                   >
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <T w={800} size={FontSize.body} numberOfLines={1}>
+                      <T w={700} size={FontSize.body} numberOfLines={1}>
                         {it.name}
                       </T>
-                      <T num w={700} size={FontSize.caption} color={t.text3}>
+                      <T num w={600} size={FontSize.small} color={t.muted}>
                         {Math.round(it.kcal)} kcal
                         {it.modifiers.length ? ` · ${it.modifiers.length} options` : ''}
                       </T>
                     </View>
                     <ConfidenceBadge confidence={it.confidence} />
-                    <View style={{ width: 34, height: 34, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name="plus" size={18} stroke={2.8} color={t.accentPress} />
+                    <View style={{ width: 34, height: 34, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="plus" size={18} color={t.ink} />
                     </View>
                   </Pressable>
                 ))}
                 {!building && filtered.length === 0 ? (
-                  <T w={600} size={FontSize.meta} color={t.text3} style={{ padding: Space[2] }}>
+                  <T w={400} size={FontSize.small} color={t.muted} style={{ padding: Space[2] }}>
                     No match — add it as a custom item below.
                   </T>
                 ) : null}
               </Card>
             </>
           ) : !building ? (
-            <T w={600} size={FontSize.meta} color={t.text3} style={{ marginBottom: Space[3], lineHeight: 20 }}>
+            <T w={400} size={FontSize.small} color={t.muted} style={{ marginBottom: Space[3], lineHeight: 20 }}>
               No menu yet. Tap “Refresh from web”, or add what you’re having as a custom item.
             </T>
           ) : null}
 
           {/* add a custom item not on the menu */}
-          <View style={{ flexDirection: 'row', gap: Space[2.5], alignItems: 'flex-end', marginBottom: Space[4] }}>
+          <View style={{ flexDirection: 'row', gap: Space[3], alignItems: 'flex-end', marginBottom: Space[4] }}>
             <View style={{ flex: 1 }}>
               <AutocompleteField
                 value={customText}
@@ -419,14 +417,14 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
 
           {/* order tray */}
           {tray.length ? (
-            <Card pad={18} style={{ marginTop: Space[1], marginBottom: Space[3], backgroundColor: t.accentSofter }}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: Space[2.5] }}>
+            <Card pad={18} style={{ marginTop: Space[1], marginBottom: Space[3] }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: Space[3] }}>
                 <SectionLabel>Your order</SectionLabel>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Space[1.5] }}>
-                  <T num w={800} size={FontSize.h1} color={t.accentPress}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Space[2] }}>
+                  <T num w={700} size={FontSize.page}>
                     {Math.round(trayTotals.kcal)}
                   </T>
-                  <T w={800} size={FontSize.body} color={t.text2}>
+                  <T w={700} size={FontSize.body} color={t.ink2}>
                     kcal
                   </T>
                 </View>
@@ -434,32 +432,32 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
               {tray.map((e) => {
                 const u = unitTotals(e.item, e.sel);
                 return (
-                  <View key={e.key} style={{ flexDirection: 'row', alignItems: 'center', gap: Space[2.5], paddingVertical: Space[2] }}>
+                  <View key={e.key} style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3], paddingVertical: Space[2] }}>
                     <Pressable onPress={() => setCustomizing(e)} style={{ flex: 1, minWidth: 0 }}>
-                      <T w={800} size={FontSize.body} numberOfLines={1}>
+                      <T w={700} size={FontSize.body} numberOfLines={1}>
                         {e.qty > 1 ? `${e.qty}× ` : ''}
                         {e.item.name}
                       </T>
-                      <T num w={700} size={FontSize.caption} color={t.text2}>
+                      <T num w={600} size={FontSize.small} color={t.ink2}>
                         {Math.round(u.kcal * e.qty)} kcal · tap to customize
                       </T>
                     </Pressable>
-                    <Pressable onPress={() => removeTray(e.key)} hitSlop={8}>
-                      <T w={800} size={FontSize.subtitle} color={t.text3}>
+                    <Pressable onPress={() => removeTray(e.key)} style={{ width: Control, height: Control, alignItems: 'center', justifyContent: 'center' }}>
+                      <T w={700} size={FontSize.lead} color={t.muted}>
                         ×
                       </T>
                     </Pressable>
                   </View>
                 );
               })}
-              <T w={700} size={FontSize.caption} color={t.text2} style={{ marginTop: Space[1], lineHeight: 17 }}>
+              <T w={600} size={FontSize.small} color={t.ink2} style={{ marginTop: Space[1], lineHeight: 17 }}>
                 P {Math.round(trayTotals.protein)} · C {Math.round(trayTotals.carb)} · F {Math.round(trayTotals.fat)} g · ~{Math.round(trayTotals.grams)} g
               </T>
             </Card>
           ) : null}
 
           {tray.length ? (
-            <View style={{ gap: Space[2.5] }}>
+            <View style={{ gap: Space[3] }}>
               <Button full size="lg" icon="check" onPress={logTray}>
                 Log {tray.length} {tray.length === 1 ? 'item' : 'items'} to {slotLabel}
               </Button>
@@ -471,7 +469,7 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
         </>
       )}
 
-      <T w={600} size={FontSize.caption} color={t.text3} style={{ textAlign: 'center', marginTop: Space[4], lineHeight: 18 }}>
+      <T w={400} size={FontSize.small} color={t.muted} style={{ textAlign: 'center', marginTop: Space[4], lineHeight: 18 }}>
         Items badged “Official” use the chain’s published nutrition pulled from the web (cached on your
         server). Tap an item to add it, then customize what’s on it.
       </T>
@@ -496,44 +494,28 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
 }
 
 function ConfidenceBadge({ confidence }: { confidence: MenuItem['confidence'] }) {
-  const t = useTheme();
   if (confidence === 'official') {
     return (
-      <View style={{ paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999, backgroundColor: t.successSoft }}>
-        <T w={800} size={FontSize.micro} color={t.success}>
-          OFFICIAL
-        </T>
-      </View>
+      <Tag tone="good" icon="check">
+        Official
+      </Tag>
     );
   }
   if (confidence === 'estimated') {
     return (
-      <View style={{ paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999, backgroundColor: t.cautionSoft }}>
-        <T w={800} size={FontSize.micro} color={t.caution}>
-          EST
-        </T>
-      </View>
+      <Tag tone="warn" icon="info">
+        Est
+      </Tag>
     );
   }
   return null;
 }
 
+const LEVELS: Level[] = ['light', 'normal', 'extra'];
 function LevelPick({ value, onChange }: { value: Level; onChange: (l: Level) => void }) {
-  const t = useTheme();
-  const opts: { k: Level; l: string }[] = [
-    { k: 'light', l: 'L' },
-    { k: 'normal', l: 'N' },
-    { k: 'extra', l: 'E' },
-  ];
   return (
-    <View style={{ flexDirection: 'row', gap: 2, backgroundColor: t.surface2, borderRadius: 9, padding: 2 }}>
-      {opts.map((o) => (
-        <Pressable key={o.k} onPress={() => onChange(o.k)} hitSlop={4} style={{ paddingVertical: 4, paddingHorizontal: 9, borderRadius: 7, backgroundColor: value === o.k ? t.accent : 'transparent' }}>
-          <T w={800} size={FontSize.caption} color={value === o.k ? '#fff' : t.text3}>
-            {o.l}
-          </T>
-        </Pressable>
-      ))}
+    <View style={{ width: 138 }}>
+      <SegmentedControl options={LEVELS} labels={{ light: 'L', normal: 'N', extra: 'E' }} value={value} onChange={(o) => onChange(o as Level)} />
     </View>
   );
 }
@@ -571,13 +553,13 @@ function CustomizeSheet({ entry, onClose, onCommit }: { entry: TrayEntry | null;
     const lvl = sel[m.name];
     const on = !!lvl;
     return (
-      <View key={m.name} style={{ flexDirection: 'row', alignItems: 'center', gap: Space[2.5], paddingVertical: Space[2.5], borderBottomWidth: last ? 0 : 1, borderBottomColor: t.hairline }}>
+      <View key={m.name} style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3], paddingVertical: Space[3], borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
         <Checkbox checked={on} onToggle={() => toggle(m.name)} size={22} />
-        <T w={700} size={FontSize.body} color={on ? t.text : t.text3} numberOfLines={1} style={{ flex: 1 }}>
+        <T w={600} size={FontSize.body} color={on ? t.ink : t.muted} numberOfLines={1} style={{ flex: 1 }}>
           {m.kind === 'addon' && !on ? `Add ${m.name}` : m.name}
         </T>
         {on ? <LevelPick value={lvl} onChange={(l) => setLevel(m.name, l)} /> : null}
-        <T num w={700} size={FontSize.meta} color={on ? t.text2 : t.text3} style={{ width: 44, textAlign: 'right' }}>
+        <T num w={600} size={FontSize.small} color={on ? t.ink2 : t.muted} style={{ width: 44, textAlign: 'right' }}>
           {m.kcal > 0 ? `${m.kind === 'addon' ? '+' : ''}${Math.round(m.kcal * (on ? MULT[lvl] : 1))}` : ''}
         </T>
       </View>
@@ -587,26 +569,26 @@ function CustomizeSheet({ entry, onClose, onCommit }: { entry: TrayEntry | null;
   return (
     <Sheet visible={!!entry} onClose={onClose} title={item.name}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: Space[3] }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Space[1.5] }}>
-          <T num w={800} size={FontSize.display} color={t.accentPress}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Space[2] }}>
+          <T num w={700} size={FontSize.headline}>
             {Math.round(u.kcal * qty)}
           </T>
-          <T w={800} size={FontSize.body} color={t.text2}>
+          <T w={700} size={FontSize.body} color={t.ink2}>
             kcal
           </T>
         </View>
         {/* quantity stepper */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3] }}>
-          <Pressable onPress={() => setQty((n) => Math.max(1, n - 1))} hitSlop={8} style={{ width: 34, height: 34, borderRadius: 999, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-            <T w={800} size={FontSize.subtitle} color={t.text2}>
+          <Pressable onPress={() => setQty((n) => Math.max(1, n - 1))} style={{ width: Control, height: Control, borderRadius: Radius.full, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
+            <T w={700} size={FontSize.lead} color={t.ink2}>
               −
             </T>
           </Pressable>
-          <T num w={800} size={FontSize.subtitle} style={{ minWidth: 22, textAlign: 'center' }}>
+          <T num w={700} size={FontSize.lead} style={{ minWidth: 22, textAlign: 'center' }}>
             {qty}
           </T>
-          <Pressable onPress={() => setQty((n) => n + 1)} hitSlop={8} style={{ width: 34, height: 34, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <T w={800} size={FontSize.subtitle} color={t.accentPress}>
+          <Pressable onPress={() => setQty((n) => n + 1)} style={{ width: Control, height: Control, borderRadius: Radius.full, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
+            <T w={700} size={FontSize.lead} color={t.ink2}>
               +
             </T>
           </Pressable>
@@ -626,11 +608,11 @@ function CustomizeSheet({ entry, onClose, onCommit }: { entry: TrayEntry | null;
         </>
       ) : null}
       {item.modifiers.length ? (
-        <T w={600} size={FontSize.caption} color={t.text3} style={{ marginBottom: Space[3] }}>
+        <T w={400} size={FontSize.small} color={t.muted} style={{ marginBottom: Space[3] }}>
           L = half · E = double a portion.
         </T>
       ) : (
-        <T w={600} size={FontSize.meta} color={t.text3} style={{ marginBottom: Space[3] }}>
+        <T w={400} size={FontSize.small} color={t.muted} style={{ marginBottom: Space[3] }}>
           No breakdown for this one — log it as-is, or adjust the quantity.
         </T>
       )}

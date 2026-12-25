@@ -2,7 +2,7 @@
 
 A personal, mobile-first fitness companion — **calorie + weight tracking, workouts, walks, recipes,
 notes, and a nerdy analytics tab.** Part of the `*sheet` family. Designed "Warm & encouraging"
-(soft coral/peach, Nunito numerals, celebratory milestones). One user, no login.
+(soft coral/peach, the [Stylesheet](https://github.com/gemivnet/stylesheet) design system, celebratory milestones). One user, no login.
 
 > Built to be iterated on with Claude Code by a non-technical owner — see **[CLAUDE.md](CLAUDE.md)**.
 
@@ -65,6 +65,6 @@ For live UI hot-reload in a browser during development: `npm --prefix app run we
 
 Server: Express 5 · `node:sqlite` · multer · `@anthropic-ai/sdk` · tsx.
 Web: React Native 0.85 + `react-native-web` (Expo SDK 56 tooling) · React Navigation 7 ·
-`react-native-svg` · `@tanstack/react-query` · ZXing (browser barcode) · Nunito.
+`react-native-svg` · `@tanstack/react-query` · ZXing (browser barcode) · Stylesheet (gemivnet/stylesheet).
 
 License: AGPL-3.0-only.

@@ -8,12 +8,12 @@ import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BankLine, Button, Card, Checkbox, Chip, FoodRow, Icon, NumberPad, ProgressBar, RoundBtn, Screen, SectionLabel, Sheet, showToast, T, useNumberField } from '../components';
+import { BankLine, Button, Card, Checkbox, Chip, FoodRow, Icon, NumberPad, ProgressBar, RoundBtn, Screen, SectionLabel, Sheet, showToast, T, useNumberField, IconButton, LinkButton } from '../components';
 import { api, type LogEntry } from '../lib/api';
 import { confirmAction } from '../lib/dialog';
 import { addDaysStr, isToday, prettyDate, slotForNow, todayStr } from '../lib/date';
 import { DAY_UNDER_GOAL, pick } from '../lib/encouragement';
-import { useTheme } from '../theme';
+import { FontSize, useTheme } from '../theme';
 import type { FoodStackParams } from '../navigation/types';
 
 const SLOTS: { key: string; label: string }[] = [
@@ -81,10 +81,10 @@ export function FoodDayScreen({ navigation }: Props) {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 16 }}>
         <RoundBtn icon="chevL" onPress={() => setDate((x) => addDaysStr(x, -1))} />
         <View style={{ alignItems: 'center' }}>
-          <T w={800} size={22}>
+          <T w={700} size={24}>
             {isToday(date) ? 'Today' : prettyDate(date)}
           </T>
-          <T w={700} size={13} color={t.text3}>
+          <T w={600} size={13} color={t.muted}>
             {prettyDate(date)}
           </T>
         </View>
@@ -95,14 +95,14 @@ export function FoodDayScreen({ navigation }: Props) {
       <Card pad={20} style={{ marginBottom: 18 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
-            <T num w={800} size={34}>
+            <T num w={700} size={32}>
               {eaten}
             </T>
-            <T w={800} size={15} color={t.text3}>
+            <T w={700} size={15} color={t.muted}>
               / {target} kcal
             </T>
           </View>
-          <T num w={800} size={15} color={remaining < 0 ? t.caution : t.accentPress}>
+          <T num w={700} size={15} color={remaining < 0 ? t.warnInk : t.ink2}>
             {remaining} left
           </T>
         </View>
@@ -120,24 +120,21 @@ export function FoodDayScreen({ navigation }: Props) {
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: items.length ? 6 : 0 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
                   <Checkbox checked={done} onToggle={() => mealComplete.mutate({ slot: key, on: !done })} />
-                  <T w={800} size={18} color={done ? t.text3 : t.text}>
+                  <T w={700} size={18} color={done ? t.muted : t.ink}>
                     {label}
                   </T>
                   {sub ? (
-                    <T num w={800} size={14} color={t.text3}>
+                    <T num w={700} size={13} color={t.muted}>
                       {sub} kcal
                     </T>
                   ) : null}
                 </View>
-                <Pressable onPress={() => openAdd(key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: t.accentSoft, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999 }}>
-                  <Icon name="plus" size={15} stroke={2.6} color={t.accentPress} />
-                  <T w={800} size={13} color={t.accentPress}>
-                    Add
-                  </T>
-                </Pressable>
+                <Button variant="soft" size="sm" icon="plus" onPress={() => openAdd(key)}>
+                  Add
+                </Button>
               </View>
               {items.length === 0 ? (
-                <T w={600} size={14} color={t.text3} style={{ paddingTop: 8, paddingBottom: 2 }}>
+                <T w={400} size={13} color={t.muted} style={{ paddingTop: 8, paddingBottom: 2 }}>
                   Nothing logged yet — tap Add.
                 </T>
               ) : (
@@ -166,7 +163,7 @@ export function FoodDayScreen({ navigation }: Props) {
       })}
 
       {itemCount > 0 ? (
-        <T w={600} size={12} color={t.text3} style={{ textAlign: 'center', marginTop: 6 }}>
+        <T w={400} size={13} color={t.muted} style={{ textAlign: 'center', marginTop: 6 }}>
           Tip: tap a food to edit the amount, move it to another meal, or remove it.
         </T>
       ) : null}
@@ -183,25 +180,13 @@ export function FoodDayScreen({ navigation }: Props) {
       </Screen>
 
       {/* always-reachable add — no scrolling past the whole day to log something */}
-      <Pressable
+      <IconButton
+        icon="plus"
+        variant="primary"
+        size={56}
         onPress={() => openAdd(slotForNow())}
-        style={[
-          {
-            position: 'absolute',
-            right: 22,
-            bottom: 26 + insets.bottom,
-            width: 60,
-            height: 60,
-            borderRadius: 999,
-            backgroundColor: t.accent,
-            alignItems: 'center',
-            justifyContent: 'center',
-          },
-          t.shadowSm,
-        ]}
-      >
-        <Icon name="plus" size={28} stroke={2.8} color="#fff" />
-      </Pressable>
+        style={[{ position: 'absolute', right: 22, bottom: 26 + insets.bottom }, t.shadowFloat]}
+      />
     </View>
   );
 }
@@ -211,9 +196,9 @@ export function FoodDayScreen({ navigation }: Props) {
 function SwipeRow({ children, onRemove }: { children: React.ReactNode; onRemove: () => void }) {
   const t = useTheme();
   const renderRight = () => (
-    <Pressable onPress={onRemove} style={{ backgroundColor: t.caution, justifyContent: 'center', alignItems: 'center', width: 96, flexDirection: 'row', gap: 6 }}>
-      <Icon name="flame" size={16} stroke={2.6} color="#fff" />
-      <T w={800} size={14} color="#fff">
+    <Pressable onPress={onRemove} style={{ backgroundColor: t.badInk, justifyContent: 'center', alignItems: 'center', width: 96, flexDirection: 'row', gap: 6 }}>
+      <Icon name="flame" size={16} color={t.surface} />
+      <T w={700} size={13} color={t.surface}>
         Remove
       </T>
     </Pressable>
@@ -255,14 +240,14 @@ function LogItemSheet({
     <Sheet visible={!!item} onClose={onClose} title={item.name}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <T num w={800} size={30}>
+          <T num w={700} size={24}>
             {fmt(g)}
           </T>
-          <T w={800} size={15} color={t.text3}>
+          <T w={700} size={15} color={t.muted}>
             g
           </T>
         </View>
-        <T num w={800} size={24} color={t.accentPress}>
+        <T num w={700} size={24}>
           {kcal} kcal
         </T>
       </View>
@@ -283,11 +268,9 @@ function LogItemSheet({
       <Button full size="lg" icon="check" onPress={() => onSave(g, slot)}>
         Save
       </Button>
-      <Pressable onPress={() => onRemove(item)} style={{ alignItems: 'center', paddingVertical: 14 }}>
-        <T w={800} size={15} color={t.caution}>
-          Remove from log
-        </T>
-      </Pressable>
+      <LinkButton tone="bad" size={FontSize.body} onPress={() => onRemove(item)} style={{ alignSelf: 'center', marginTop: 4 }}>
+        Remove from log
+      </LinkButton>
     </Sheet>
   );
 }

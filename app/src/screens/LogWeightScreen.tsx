@@ -6,13 +6,13 @@ import { Image, Pressable, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, CelebrationModal, Icon, Screen, showToast, T, TextField } from '../components';
+import { Button, CelebrationModal, Icon, Screen, showToast, T, TextField, LinkButton } from '../components';
 import { api } from '../lib/api';
 import { appendImage } from '../lib/upload';
 import { WEIGH_IN_DONE, pick } from '../lib/encouragement';
 import { todayStr } from '../lib/date';
 import { fromDisplayWeight } from '../lib/units';
-import { useTheme } from '../theme';
+import { FontSize, Radius, useTheme } from '../theme';
 import type { WeightStackParams } from '../navigation/types';
 
 type Props = NativeStackScreenProps<WeightStackParams, 'LogWeight'>;
@@ -65,28 +65,26 @@ export function LogWeightScreen({ navigation }: Props) {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 20 }}>
-        <T w={800} size={26}>
+        <T w={700} size={24}>
           Log weight
         </T>
-        <Pressable onPress={() => navigation.goBack()}>
-          <T w={800} size={16} color={t.accentPress}>
-            Cancel
-          </T>
-        </Pressable>
+        <LinkButton size={FontSize.body} onPress={() => navigation.goBack()}>
+          Cancel
+        </LinkButton>
       </View>
 
       <TextField label={`Today's weight (${units})`} value={weight} onChangeText={setWeight} keyboardType="numeric" suffix={units} autoFocus />
       <TextField label="Note (optional)" value={note} onChangeText={setNote} placeholder="How are you feeling?" multiline />
 
-      <Pressable onPress={addPhoto} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: t.hairline, backgroundColor: t.surface, marginBottom: 20 }}>
+      <Pressable onPress={addPhoto} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.field, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, marginBottom: 20 }}>
         {photoUri ? (
           <Image source={{ uri: photoUri }} style={{ width: 48, height: 60, borderRadius: 10 }} />
         ) : (
-          <View style={{ width: 48, height: 48, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="camera" size={22} color={t.accentPress} />
+          <View style={{ width: 48, height: 48, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="camera" size={22} color={t.ink2} />
           </View>
         )}
-        <T w={800} size={15} color={t.text2}>
+        <T w={700} size={15} color={t.ink2} style={{ flex: 1 }}>
           {photoUri ? 'Progress photo added — tap to change' : 'Add a progress photo (optional)'}
         </T>
       </Pressable>

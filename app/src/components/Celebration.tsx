@@ -4,13 +4,13 @@
 import React from 'react';
 import { Easing, Modal, View, type DimensionValue } from 'react-native';
 import { MotiView } from 'moti';
-import { useTheme } from '../theme';
+import { FontSize, Media, Radius, useTheme } from '../theme';
 import { transition } from '../lib/moti';
 import { Button, Card, T } from './primitives';
 
-const CONFETTI_COLORS = ['#F8836B', '#FFD9C7', '#6BBF8A', '#E8B04B', '#7CA6C9', '#C07A9E'];
-
 function Piece({ i, height }: { i: number; height: number }) {
+  const t = useTheme();
+  const colors = [t.accent, t.accentSoft, t.dataGreen, t.dataOrange, t.dataBlue, t.dataPink];
   const delay = (i % 7) * 180;
   const dur = 1600 + (i % 5) * 300;
   const left = `${(i * 37) % 100}%` as DimensionValue;
@@ -26,7 +26,7 @@ function Piece({ i, height }: { i: number; height: number }) {
         left,
         width: size,
         height: size * 1.4,
-        backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        backgroundColor: colors[i % colors.length],
         borderRadius: 2,
       }}
     />
@@ -35,7 +35,7 @@ function Piece({ i, height }: { i: number; height: number }) {
 
 export function Confetti({ n = 28, height = 440 }: { n?: number; height?: number }) {
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', borderRadius: 20 }}>
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', borderRadius: Radius.card }}>
       {Array.from({ length: n }).map((_, i) => (
         <Piece key={i} i={i} height={height} />
       ))}
@@ -61,19 +61,19 @@ export function CelebrationModal({
   const t = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, backgroundColor: 'rgba(30,20,16,0.4)' }}>
-        <Card pad={0} style={[{ width: '100%', maxWidth: 440, overflow: 'hidden' }, t.shadowLg]}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, backgroundColor: Media.scrim }}>
+        <Card pad={0} style={[{ width: '100%', maxWidth: 440, overflow: 'hidden' }, t.shadowFloat]}>
           <Confetti />
           <View style={{ paddingTop: 40, paddingBottom: 30, paddingHorizontal: 34, alignItems: 'center' }}>
             <View style={{ width: 96, height: 96, marginBottom: 18, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <T num w={800} size={40} color={t.accentPress}>
+              <T num w={700} size={FontSize.heroPhone} color={t.accentInk}>
                 {kpi}
               </T>
             </View>
-            <T w={800} size={26} style={{ marginBottom: 8, textAlign: 'center' }}>
+            <T w={700} size={24} style={{ marginBottom: 8, textAlign: 'center' }}>
               {title}
             </T>
-            <T w={600} size={16} color={t.text2} style={{ lineHeight: 24, marginBottom: 26, textAlign: 'center' }}>
+            <T w={400} size={15} color={t.ink2} style={{ lineHeight: 24, marginBottom: 26, textAlign: 'center' }}>
               {body}
             </T>
             <Button full size="lg" onPress={onClose}>

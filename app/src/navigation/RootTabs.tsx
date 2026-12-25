@@ -6,7 +6,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components';
-import { Font, useTheme } from '../theme';
+import { font, useTheme } from '../theme';
 import {
   ActivityScreen,
   AddFoodScreen,
@@ -88,18 +88,18 @@ export function RootTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: t.accent,
-        tabBarInactiveTintColor: t.text3,
+        tabBarActiveTintColor: t.accentInk,
+        tabBarInactiveTintColor: t.muted,
         tabBarStyle: {
           backgroundColor: t.surface,
-          borderTopColor: t.hairline,
+          borderTopColor: t.line,
           borderTopWidth: 1,
-          height: 56 + insets.bottom,
+          height: 64 + insets.bottom,
           paddingBottom: insets.bottom + 6,
           paddingTop: 6,
         },
-        tabBarLabelStyle: { fontFamily: Font[700], fontSize: 12 },
-        tabBarIcon: ({ color, focused }) => <Icon name={TAB_ICON[route.name]} size={26} color={color} stroke={focused ? 2.4 : 2} />,
+        tabBarLabelStyle: { ...font(500), fontSize: 12, lineHeight: 16 },
+        tabBarIcon: ({ color }) => <Icon name={TAB_ICON[route.name]} size={26} color={color} />,
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />

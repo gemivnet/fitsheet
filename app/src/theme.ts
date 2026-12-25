@@ -1,168 +1,111 @@
-// theme.ts — fitsheet design tokens, ported from the Claude Design handoff (theme.jsx).
-// "Warm & encouraging": soft coral/peach, warm neutrals, rounded cards, friendly numerals (Nunito).
-// Two token tables (light/dark) exposed through <ThemeProvider> + useTheme().
+// theme.ts — the look comes from Stylesheet (gemivnet/stylesheet): Soft style, coral accent.
+// Every color, radius, shadow, space and type size is read from the package's tokens.json, the same
+// file the web page's CSS is built from. Light and dark follow the device.
 
 import React, { createContext, useContext } from 'react';
-import { useColorScheme, type TextStyle } from 'react-native';
+import { Platform, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
+import tokens from 'stylesheet/tokens.json';
 
 export type ThemeMode = 'light' | 'dark';
 
-export interface Shadow {
-  shadowColor: string;
-  shadowOffset: { width: number; height: number };
-  shadowOpacity: number;
-  shadowRadius: number;
-  elevation: number;
+const ACCENT = 'coral';
+
+const px = (list: { name: string; value: string }[], name: string): number => parseInt(list.find((t) => t.name === name)!.value, 10);
+
+function color(mode: ThemeMode, name: string): string {
+  return tokens.color.tokens.find((t) => t.name === name)!.value[`soft-${mode}`];
+}
+function shadow(mode: ThemeMode, name: string): ViewStyle {
+  return { boxShadow: tokens.shadow.tokens.find((t) => t.name === name)!.value[`soft-${mode}`] };
+}
+/** `percent` of `a` over `b`, both #rrggbb. React Native has no color-mix(). */
+function mix(a: string, b: string, percent: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  const out = [0, 1, 2].map((i) => Math.round((channel(a, i) * percent + channel(b, i) * (100 - percent)) / 100));
+  return `#${out.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
-export interface Theme {
-  mode: ThemeMode;
-  // surfaces
-  accent: string;
-  accentPress: string;
-  accentSoft: string;
-  accentSofter: string;
-  bg: string;
-  surface: string;
-  surface2: string;
-  hairline: string;
-  // semantics
-  success: string;
-  successSoft: string;
-  caution: string;
-  cautionSoft: string;
-  // text
-  text: string;
-  text2: string;
-  text3: string;
-  // macros
-  pro: string;
-  carb: string;
-  fat: string;
-  proSoft: string;
-  carbSoft: string;
-  fatSoft: string;
-  // chart
-  chartGrid: string;
-  chartRaw: string;
-  chartTrend: string;
-  // elevation
-  shadowSm: Shadow;
-  shadow: Shadow;
-  shadowLg: Shadow;
+function build(mode: ThemeMode) {
+  const c = (name: string) => color(mode, name);
+  const surface = c('surface');
+  const accentInk = c(`accent-ink-${ACCENT}`);
+  return {
+    mode,
+    page: c('page'),
+    surface,
+    sunken: c('sunken'),
+    line: c('line'), // decoration only
+    lineStrong: c('line-strong'), // the edge of anything you can press or type in
+    ink: c('ink'),
+    ink2: c('ink-2'),
+    muted: c('muted'),
+    accent: c(`accent-${ACCENT}`), // fills the one primary button
+    onAccent: c(`on-accent-${ACCENT}`),
+    accentInk, // links, current tab, meters, checked boxes
+    accentSoft: mix(accentInk, surface, 12),
+    goodInk: c('good-ink'),
+    goodSoft: c('good-soft'),
+    warnInk: c('warn-ink'),
+    warnSoft: c('warn-soft'),
+    badInk: c('bad-ink'),
+    badSoft: c('bad-soft'),
+    // chart marks only
+    dataBlue: c('data-blue'),
+    dataOrange: c('data-orange'), // past a limit
+    dataViolet: c('data-violet'),
+    dataTeal: c('data-teal'),
+    dataGreen: c('data-green'),
+    dataPink: c('data-pink'),
+    dataNeutral: c('data-neutral'),
+    shadowCard: shadow(mode, 'shadow-card'),
+    shadowFloat: shadow(mode, 'shadow-float'), // only for things over the page
+  };
 }
 
-export const lightTheme: Theme = {
-  mode: 'light',
-  accent: '#F8836B',
-  accentPress: '#E96F57',
-  accentSoft: '#FFD9C7',
-  accentSofter: '#FFEBE1',
-  bg: '#FFF8F4',
-  surface: '#FFFFFF',
-  surface2: '#FFF3EC',
-  hairline: '#F0E4DB',
-  success: '#6BBF8A',
-  successSoft: '#E2F1E8',
-  caution: '#E8B04B',
-  cautionSoft: '#FBEFD6',
-  text: '#2A2320',
-  text2: '#6E635C',
-  text3: '#A99E96',
-  pro: '#C07A9E',
-  carb: '#E0A45C',
-  fat: '#7CA6C9',
-  proSoft: '#F3E4ED',
-  carbSoft: '#F7EBDA',
-  fatSoft: '#E6EEF6',
-  chartGrid: '#F0E4DB',
-  chartRaw: '#E7C3B6',
-  chartTrend: '#F8836B',
-  shadowSm: { shadowColor: '#4A3026', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 2, elevation: 1 },
-  shadow: { shadowColor: '#784632', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.1, shadowRadius: 14, elevation: 4 },
-  shadowLg: { shadowColor: '#784632', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.18, shadowRadius: 34, elevation: 12 },
-};
+export type Theme = ReturnType<typeof build>;
 
-export const darkTheme: Theme = {
-  mode: 'dark',
-  accent: '#F8836B',
-  accentPress: '#FF9B85',
-  accentSoft: '#4A332B',
-  accentSofter: '#3A2A24',
-  bg: '#1E1A18',
-  surface: '#2A2320',
-  surface2: '#231E1B',
-  hairline: '#3A322E',
-  success: '#7FCB9B',
-  successSoft: '#28332C',
-  caution: '#E8BC63',
-  cautionSoft: '#352D20',
-  text: '#F5EEE8',
-  text2: '#B5A89F',
-  text3: '#80736B',
-  pro: '#D194B4',
-  carb: '#E9B776',
-  fat: '#97BCDD',
-  proSoft: '#352630',
-  carbSoft: '#352B1F',
-  fatSoft: '#23303B',
-  chartGrid: '#3A322E',
-  chartRaw: '#5A463E',
-  chartTrend: '#F8836B',
-  shadowSm: { shadowColor: '#000000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.3, shadowRadius: 2, elevation: 1 },
-  shadow: { shadowColor: '#000000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 16, elevation: 6 },
-  shadowLg: { shadowColor: '#000000', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.55, shadowRadius: 40, elevation: 16 },
-};
+export const lightTheme: Theme = build('light');
+export const darkTheme: Theme = build('dark');
 
-// ── Typography — Nunito families by weight (loaded in App.tsx) ──────────────
-export const Font = {
-  400: 'Nunito_400Regular',
-  500: 'Nunito_500Medium',
-  600: 'Nunito_600SemiBold',
-  700: 'Nunito_700Bold',
-  800: 'Nunito_800ExtraBold',
-  900: 'Nunito_900Black',
-} as const;
-export type FontWeight = keyof typeof Font;
+/** Camera views and photos are not themed surfaces. */
+export const Media = { bg: '#000', fg: '#fff', scrim: 'rgba(0,0,0,0.45)' } as const;
 
-// ── Scale tokens (theme.jsx: space / radius) ───────────────────────────────
-// The half-steps (1.5/2.5/3.5/4.5/7) exist so every spacing value already in the screens has a
-// token — adopting a token is a no-op visually. Prefer a whole rung for new work.
-export const Space = {
-  1: 4,
-  1.5: 6,
-  2: 8,
-  2.5: 10,
-  3: 12,
-  3.5: 14,
-  4: 16,
-  4.5: 18,
-  5: 20,
-  6: 24,
-  7: 28,
-  8: 32,
-  10: 40,
-} as const;
-export const Radius = { sm: 10, chip: 14, card: 20, pill: 999 } as const;
+// ── Type ───────────────────────────────────────────────────────────────────
+// The device's own font. Native uses it by default; web needs the stack named.
+export const fontFamily: string | undefined = Platform.OS === 'web' ? tokens.type.families.sans : undefined;
 
-// ── Type scale — semantic names mapped to the px sizes already in use ───────
-// Feed these to <T size={…}> (T's size stays a plain number). Keeps the type ramp consistent.
+export type FontWeight = 400 | 500 | 600 | 700;
+/** Style for one of the four weights, for places that draw their own text (inputs, SVG). */
+export const font = (w: FontWeight): TextStyle => ({ fontFamily, fontWeight: `${w}` });
+
+const typeStyles = tokens.type.groups.flatMap((g) => g.styles);
+const size = (name: string): number => parseInt(typeStyles.find((s) => s.name === name)!.fontSize, 10);
 export const FontSize = {
-  micro: 10, // tiny tags (e.g. "AUTO")
-  caption: 12, // captions, helper text
-  label: 13, // SectionLabel, small button text
-  meta: 14, // secondary rows, chips
-  body: 15, // body copy
-  input: 16, // input + default text
-  subtitle: 18, // list titles
-  title: 22, // card headline / section title
-  h2: 26, // screen subtitle
-  h1: 30, // screen title
-  display: 34, // big number (day total)
-  hero: 40, // celebration KPI / onboarding mark
+  tick: size('text-tick'),
+  small: size('text-small'),
+  body: size('text-body'),
+  lead: size('text-lead'),
+  page: size('text-page'),
+  stat: size('text-stat'),
+  headline: size('text-headline'),
+  heroPhone: 44, // text-hero on a phone (guide.md)
+  hero: size('text-hero'),
 } as const;
 
-// Tabular numerals (the design's .fs-num) — keeps figures from jittering as they animate.
+// ── Space, corners, control height ─────────────────────────────────────────
+const sp = (n: number) => px(tokens.spacing.tokens, `space-${n}`);
+export const Space = { 1: sp(1), 2: sp(2), 3: sp(3), 4: sp(4), 5: sp(5), 6: sp(6), 7: sp(7) } as const;
+export const Radius = {
+  box: px(tokens.radius.tokens, 'radius-sm'), // checkboxes
+  field: px(tokens.radius.tokens, 'radius-xl'),
+  card: px(tokens.radius.tokens, 'radius-2xl'),
+  full: px(tokens.radius.tokens, 'radius-full'),
+} as const;
+export const Control = px(tokens.size.tokens, 'control-lg');
+/** Under this width the phone sizes apply (bp-phone). */
+export const PHONE = px(tokens.breakpoint.tokens, 'bp-phone');
+
+// Tabular numerals — keeps figures from jittering as they animate.
 export const tnum: TextStyle = { fontVariant: ['tabular-nums'] };
 
 // ── Provider ───────────────────────────────────────────────────────────────

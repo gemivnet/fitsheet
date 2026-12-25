@@ -3,9 +3,9 @@
 // and notes any days that looked partial/erroneous and were left out of the math.
 
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Icon } from './Icon';
-import { T } from './primitives';
+import { Button, T } from './primitives';
 import { useTheme } from '../theme';
 
 interface BankDay {
@@ -31,28 +31,21 @@ export function BankLine({ day, onSnooze }: { day: BankDay; onSnooze: (on: boole
         <Icon
           name={day.bank_snoozed ? 'bell' : day.bank_week > 0 ? 'trend' : 'flame'}
           size={14}
-          stroke={2.4}
-          color={day.bank_snoozed ? t.text3 : day.bank_week > 0 ? t.success : t.caution}
+          color={day.bank_snoozed ? t.muted : day.bank_week > 0 ? t.goodInk : t.warnInk}
         />
-        <T w={700} size={13} color={t.text2} numberOfLines={2} style={{ flexShrink: 1 }}>
+        <T w={600} size={13} color={t.ink2} numberOfLines={3} style={{ flexShrink: 1 }}>
           {main}
           {extras.length ? (
-            <T w={600} size={12} color={t.text3}>
+            <T size={12} color={t.muted}>
               {' '}
               · {extras.join(' · ')}
             </T>
           ) : null}
         </T>
       </View>
-      <Pressable
-        onPress={() => onSnooze(!day.bank_snoozed)}
-        hitSlop={8}
-        style={{ paddingVertical: 5, paddingHorizontal: 11, borderRadius: 999, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.hairline }}
-      >
-        <T w={800} size={12} color={t.accentPress}>
-          {day.bank_snoozed ? 'Undo' : 'Snooze'}
-        </T>
-      </Pressable>
+      <Button variant="soft" size="sm" onPress={() => onSnooze(!day.bank_snoozed)}>
+        {day.bank_snoozed ? 'Undo' : 'Snooze'}
+      </Button>
     </View>
   );
 }

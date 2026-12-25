@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View, type KeyboardTypeOptions } from 'react-native';
-import { Font, useTheme } from '../theme';
-import { T } from './primitives';
+import { Control, FontSize, Media, Radius, Space, font, useTheme } from '../theme';
+import { FieldLabel, LinkButton, T } from './primitives';
 
 export function TextField({
   label,
@@ -25,26 +25,43 @@ export function TextField({
   autoFocus?: boolean;
 }) {
   const t = useTheme();
+  const [focused, setFocused] = React.useState(false);
   return (
-    <View style={{ marginBottom: 14 }}>
-      {label ? (
-        <T w={800} size={12} color={t.text3} style={{ textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>
-          {label}
-        </T>
-      ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderWidth: 1.5, borderColor: t.hairline, borderRadius: 13, paddingHorizontal: 14 }}>
+    <View style={{ marginBottom: Space[3] }}>
+      {label ? <FieldLabel>{label}</FieldLabel> : null}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: Space[2],
+          minHeight: Control,
+          backgroundColor: t.surface,
+          borderWidth: 1,
+          borderColor: focused ? t.accentInk : t.lineStrong,
+          borderRadius: Radius.field,
+          paddingHorizontal: Space[3],
+          // the ring goes round the whole field, as ss-input does, not round the bare input inside it
+          ...(focused ? { outlineStyle: 'solid' as const, outlineWidth: 2, outlineOffset: -1, outlineColor: t.accentInk } : null),
+        }}
+      >
         <TextInput
           value={value}
           onChangeText={onChangeText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder={placeholder}
-          placeholderTextColor={t.text3}
+          placeholderTextColor={t.muted}
           keyboardType={keyboardType}
           multiline={multiline}
           autoFocus={autoFocus}
-          style={{ flex: 1, fontFamily: Font[700], fontSize: 16, color: t.text, paddingVertical: 12, minHeight: multiline ? 90 : undefined, textAlignVertical: multiline ? 'top' : 'center' }}
+          accessibilityLabel={label}
+          style={[
+            font(400),
+            { flex: 1, minWidth: 0, fontSize: FontSize.body, color: t.ink, paddingVertical: Space[2], outlineWidth: 0, minHeight: multiline ? 88 : undefined, textAlignVertical: multiline ? 'top' : 'center' },
+          ]}
         />
         {suffix ? (
-          <T w={700} size={13} color={t.text3}>
+          <T size={FontSize.small} color={t.muted}>
             {suffix}
           </T>
         ) : null}
@@ -68,20 +85,23 @@ export function Sheet({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(30,20,16,0.45)' }} onPress={onClose} />
-        <View style={{ backgroundColor: t.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 34, maxHeight: '88%' }}>
-          <View style={{ alignItems: 'center', marginBottom: 10 }}>
-            <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.hairline }} />
+        <Pressable style={{ flex: 1, backgroundColor: Media.scrim }} onPress={onClose} />
+        <View
+          style={[
+            { backgroundColor: t.surface, borderTopLeftRadius: Radius.card, borderTopRightRadius: Radius.card, borderTopWidth: 1, borderColor: t.line, paddingHorizontal: Space[5], paddingTop: Space[3], paddingBottom: Space[6], maxHeight: '88%' },
+            t.shadowFloat,
+          ]}
+        >
+          <View style={{ alignItems: 'center', marginBottom: Space[1] }}>
+            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: t.line }} />
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <T w={800} size={22}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Space[3], marginBottom: Space[3] }}>
+            <T w={700} size={FontSize.lead} style={{ flexShrink: 1 }}>
               {title}
             </T>
-            <Pressable onPress={onClose} hitSlop={10}>
-              <T w={800} size={16} color={t.accentPress}>
-                Close
-              </T>
-            </Pressable>
+            <LinkButton onPress={onClose} size={FontSize.body}>
+              Close
+            </LinkButton>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {children}

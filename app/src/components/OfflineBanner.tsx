@@ -8,7 +8,7 @@ import { onlineManager } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
 import { T } from './primitives';
-import { useTheme } from '../theme';
+import { FontSize, Space, useTheme } from '../theme';
 
 export function OfflineBanner() {
   const t = useTheme();
@@ -26,17 +26,19 @@ export function OfflineBanner() {
         top: 0,
         left: 0,
         right: 0,
-        paddingTop: insets.top + 6,
-        paddingBottom: 8,
+        paddingTop: insets.top + Space[2],
+        paddingBottom: Space[2],
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 8,
-        backgroundColor: t.text,
+        gap: Space[2],
+        backgroundColor: t.warnSoft,
+        borderBottomWidth: 1,
+        borderColor: t.warnInk,
       }}
     >
-      <Icon name="info" size={14} stroke={3} color={t.bg} />
-      <T w={800} size={13} color={t.bg}>
+      <Icon name="info" size={16} color={t.warnInk} />
+      <T w={600} size={FontSize.small}>
         Offline — showing your last saved data
       </T>
     </View>

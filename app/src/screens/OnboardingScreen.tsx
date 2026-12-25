@@ -2,12 +2,12 @@
 // weigh-in, then flips `onboarded` so the app opens to the dashboard with her real data.
 
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, CalorieCalculator, Card, CatSprite, Screen, SectionLabel, SegmentedControl, showToast, T, TextField } from '../components';
+import { Button, CalorieCalculator, Card, CatSprite, Screen, SectionLabel, SegmentedControl, showToast, T, TextField, LinkButton } from '../components';
 import { api } from '../lib/api';
 import { fromDisplayWeight, toDisplayWeight, type Units } from '../lib/units';
-import { useTheme } from '../theme';
+import { Radius, useTheme } from '../theme';
 
 // Re-express a typed weight in new units (so switching lb↔kg doesn't leave "180" meaning kg).
 const convert = (val: string, from: Units, to: Units): string => {
@@ -53,13 +53,13 @@ export function OnboardingScreen() {
   return (
     <Screen padTop={20}>
       <View style={{ alignItems: 'center', marginTop: 20, marginBottom: 18 }}>
-        <View style={{ width: 96, height: 96, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+        <View style={{ width: 96, height: 96, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
           <CatSprite size={62} />
         </View>
-        <T w={800} size={30} style={{ textAlign: 'center' }}>
+        <T w={700} size={24} style={{ textAlign: 'center' }}>
           Hi, I&rsquo;m Marmalade
         </T>
-        <T w={600} size={16} color={t.text2} style={{ textAlign: 'center', maxWidth: 320, lineHeight: 23, marginTop: 8 }}>
+        <T w={400} size={15} color={t.ink2} style={{ textAlign: 'center', maxWidth: 320, lineHeight: 23, marginTop: 8 }}>
           I&rsquo;ll keep you company here — cheering you on and watching your numbers so you don&rsquo;t have to. A couple of quick things and we&rsquo;re set. 🐾
         </T>
       </View>
@@ -95,14 +95,12 @@ export function OnboardingScreen() {
         </View>
         <TextField label="Daily calorie goal" value={goal} onChangeText={setGoal} keyboardType="numeric" suffix="kcal" />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -4 }}>
-          <T w={600} size={13} color={t.text3} style={{ flex: 1, paddingRight: 10 }}>
+          <T w={400} size={13} color={t.muted} style={{ flex: 1, paddingRight: 10 }}>
             This is yours to set — whatever target you&rsquo;re aiming for.
           </T>
-          <Pressable onPress={() => setCalcOpen(true)} hitSlop={8}>
-            <T w={800} size={13} color={t.accentPress}>
-              Calculate it
-            </T>
-          </Pressable>
+          <LinkButton onPress={() => setCalcOpen(true)}>
+            Calculate it
+          </LinkButton>
         </View>
       </Card>
 
@@ -110,11 +108,9 @@ export function OnboardingScreen() {
         {saving ? 'Setting up…' : 'Start tracking'}
       </Button>
       <View style={{ alignItems: 'center', marginTop: 14, marginBottom: 8 }}>
-        <Pressable onPress={() => finish(true)} hitSlop={10}>
-          <T w={800} size={14} color={t.text3}>
-            Skip for now
-          </T>
-        </Pressable>
+        <LinkButton tone="muted" onPress={() => finish(true)}>
+          Skip for now
+        </LinkButton>
       </View>
 
       <CalorieCalculator

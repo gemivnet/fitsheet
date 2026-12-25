@@ -5,10 +5,10 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Checkbox, Chip, EmptyState, Icon, NumberPad, Screen, ScreenHeader, SectionLabel, SegmentedControl, Sheet, showToast, T, TextField, useNumberField } from '../components';
+import { Button, Card, Checkbox, Chip, EmptyState, Icon, NumberPad, Screen, ScreenHeader, SectionLabel, SegmentedControl, Sheet, showToast, T, TextField, useNumberField, IconButton, LinkButton, Tag } from '../components';
 import { api, apiBase, type MealPlan, type PlannedMeal } from '../lib/api';
 import { todayStr } from '../lib/date';
-import { useTheme } from '../theme';
+import { Control, FontSize, useTheme } from '../theme';
 
 const SLOTS = ['breakfast', 'lunch', 'dinner', 'snacks'];
 const dayKcal = (meals: PlannedMeal[]) => meals.reduce((a, m) => a + (m.kcal || 0), 0);
@@ -143,7 +143,7 @@ export function MealPlanScreen() {
           {streaming ? 'Planning…' : plan ? (lockedCount ? `Regenerate (keep ${lockedCount} locked)` : 'Regenerate') : 'Generate plan'}
         </Button>
         {plan && !streaming ? (
-          <T w={600} size={12} color={t.text3} style={{ marginTop: 8, textAlign: 'center' }}>
+          <T w={400} size={13} color={t.muted} style={{ marginTop: 8, textAlign: 'center' }}>
             Tap a meal to see it & log it · lock the keepers before you regenerate
           </T>
         ) : null}
@@ -160,16 +160,12 @@ export function MealPlanScreen() {
       {/* live progress — meals pop in as they're generated */}
       {streaming ? (
         <Card pad={16} style={{ marginBottom: 16 }}>
-          <T w={800} size={14} style={{ marginBottom: streamNames.length ? 10 : 0 }}>
+          <T w={700} size={13} style={{ marginBottom: streamNames.length ? 10 : 0 }}>
             Marmalade is planning… {streamNames.length ? `${streamNames.length} meals so far` : ''}
           </T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {streamNames.map((n, i) => (
-              <View key={i} style={{ paddingVertical: 4, paddingHorizontal: 9, borderRadius: 999, backgroundColor: t.accentSoft }}>
-                <T w={700} size={12} color={t.accentPress}>
-                  {n}
-                </T>
-              </View>
+              <Tag key={i}>{n}</Tag>
             ))}
           </View>
         </Card>
@@ -181,41 +177,39 @@ export function MealPlanScreen() {
           return (
             <Card key={dayIdx} pad={14} style={{ marginBottom: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-                <T w={800} size={17}>
+                <T w={700} size={15}>
                   {d.label}
                 </T>
-                <T num w={800} size={15} color={!goal || total <= goal ? t.success : t.caution}>
-                  {total} kcal
-                </T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <Icon name={!goal || total <= goal ? 'check' : 'info'} size={14} color={!goal || total <= goal ? t.goodInk : t.warnInk} />
+                  <T num w={700} size={15} color={!goal || total <= goal ? t.goodInk : t.warnInk}>
+                    {total} kcal
+                  </T>
+                </View>
               </View>
               {d.meals.map((m, j) => (
-                <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderBottomWidth: j === d.meals.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
-                  <Pressable onPress={() => toggleLock(dayIdx, m.id)} hitSlop={8}>
-                    <Icon name={m.locked ? 'check' : 'plus'} size={16} stroke={2.6} color={m.locked ? t.success : t.text3} />
+                <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderBottomWidth: j === d.meals.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
+                  <Pressable onPress={() => toggleLock(dayIdx, m.id)} style={{ width: Control, height: Control, marginHorizontal: -10, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name={m.locked ? 'check' : 'plus'} size={16} color={m.locked ? t.goodInk : t.muted} />
                   </Pressable>
                   <Pressable onPress={() => setDetail({ dayIdx, meal: m })} style={{ flex: 1, minWidth: 0 }}>
-                    <T w={700} size={12} color={t.text3} style={{ textTransform: 'capitalize' }}>
+                    <T w={600} size={13} color={t.muted} style={{ textTransform: 'capitalize' }}>
                       {m.slot}
                       {m.locked ? ' · locked' : ''}
                     </T>
-                    <T w={700} size={15} numberOfLines={1}>
+                    <T w={600} size={15} numberOfLines={1}>
                       {m.name}
                     </T>
                   </Pressable>
-                  <T num w={800} size={14} color={t.text2}>
+                  <T num w={700} size={13} color={t.ink2}>
                     {m.kcal}
                   </T>
-                  <Pressable onPress={() => log.mutate(m)} hitSlop={8} style={{ width: 34, height: 34, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="plus" size={17} stroke={2.6} color={t.accentPress} />
-                  </Pressable>
+                  <IconButton icon="plus" onPress={() => log.mutate(m)} />
                 </View>
               ))}
-              <Pressable onPress={() => setAddDay(dayIdx)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingTop: 10, paddingBottom: 4 }}>
-                <Icon name="plus" size={15} stroke={2.6} color={t.accentPress} />
-                <T w={800} size={13} color={t.accentPress}>
-                  Add a meal
-                </T>
-              </Pressable>
+              <LinkButton icon="plus" onPress={() => setAddDay(dayIdx)} style={{ alignSelf: 'flex-start' }}>
+                Add a meal
+              </LinkButton>
             </Card>
           );
         })
@@ -274,7 +268,7 @@ function ShoppingListSheet({ visible, ingredients, onClose }: { visible: boolean
   return (
     <Sheet visible={visible} onClose={onClose} title="Shopping list">
       {list.isLoading ? (
-        <T w={700} size={14} color={t.text2} style={{ paddingVertical: 8 }}>
+        <T w={600} size={13} color={t.ink2} style={{ paddingVertical: 8 }}>
           Building your list…
         </T>
       ) : sections.length ? (
@@ -285,9 +279,9 @@ function ShoppingListSheet({ visible, ingredients, onClose }: { visible: boolean
               const key = `${sec.name}:${it}`;
               const on = checked.has(key);
               return (
-                <Pressable key={key} onPress={() => toggle(key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: i === sec.items.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
+                <Pressable key={key} onPress={() => toggle(key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: Control, paddingVertical: 9, borderBottomWidth: i === sec.items.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
                   <Checkbox checked={on} size={22} />
-                  <T w={700} size={15} color={on ? t.text3 : t.text} style={{ flex: 1, textDecorationLine: on ? 'line-through' : 'none' }}>
+                  <T w={600} size={15} color={on ? t.muted : t.ink} style={{ flex: 1, textDecorationLine: on ? 'line-through' : 'none' }}>
                     {it}
                   </T>
                 </Pressable>
@@ -296,7 +290,7 @@ function ShoppingListSheet({ visible, ingredients, onClose }: { visible: boolean
           </View>
         ))
       ) : (
-        <T w={600} size={14} color={t.text3} style={{ paddingVertical: 8 }}>
+        <T w={400} size={13} color={t.muted} style={{ paddingVertical: 8 }}>
           {list.isError ? 'Couldn’t build the list — try again.' : 'No ingredients to shop for yet.'}
         </T>
       )}
@@ -325,7 +319,7 @@ function MealDetailSheet({
   const m = entry.meal;
   return (
     <Sheet visible={!!entry} onClose={onClose} title={m.name}>
-      <T w={700} size={13} color={t.text3} style={{ textTransform: 'capitalize', marginTop: -6, marginBottom: 12 }}>
+      <T w={600} size={13} color={t.muted} style={{ textTransform: 'capitalize', marginTop: -6, marginBottom: 12 }}>
         {m.slot} · {m.kcal} kcal · P {Math.round(m.protein_g)} · C {Math.round(m.carb_g)} · F {Math.round(m.fat_g)} g
       </T>
       {m.ingredients?.length ? (
@@ -333,7 +327,7 @@ function MealDetailSheet({
           <SectionLabel style={{ marginBottom: 6 }}>Ingredients</SectionLabel>
           <View style={{ marginBottom: 14 }}>
             {m.ingredients.map((ing, i) => (
-              <T key={i} w={600} size={15} color={t.text2} style={{ lineHeight: 22 }}>
+              <T key={i} w={400} size={15} color={t.ink2} style={{ lineHeight: 22 }}>
                 • {ing}
               </T>
             ))}
@@ -343,7 +337,7 @@ function MealDetailSheet({
       {m.steps ? (
         <>
           <SectionLabel style={{ marginBottom: 6 }}>How to make it</SectionLabel>
-          <T w={600} size={15} color={t.text2} style={{ lineHeight: 22, marginBottom: 16 }}>
+          <T w={400} size={15} color={t.ink2} style={{ lineHeight: 22, marginBottom: 16 }}>
             {m.steps}
           </T>
         </>
@@ -351,11 +345,9 @@ function MealDetailSheet({
       <Button full size="lg" icon="plus" onPress={() => onLog(m)}>
         Log it to today
       </Button>
-      <Pressable onPress={() => onRemove(entry.dayIdx, m.id)} style={{ alignItems: 'center', paddingVertical: 14 }}>
-        <T w={800} size={15} color={t.caution}>
-          Remove from plan
-        </T>
-      </Pressable>
+      <LinkButton tone="bad" size={FontSize.body} onPress={() => onRemove(entry.dayIdx, m.id)} style={{ alignSelf: 'center', marginTop: 4 }}>
+        Remove from plan
+      </LinkButton>
     </Sheet>
   );
 }
@@ -402,10 +394,10 @@ function AddMealSheet({ dayIdx, onClose, onAdd }: { dayIdx: number | null; onClo
         ))}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 12 }}>
-        <T num w={800} size={28}>
+        <T num w={700} size={28}>
           {kcal.value || '0'}
         </T>
-        <T w={800} size={15} color={t.text3}>
+        <T w={700} size={15} color={t.muted}>
           kcal
         </T>
       </View>

@@ -6,10 +6,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { applyNumberKey, Button, Card, Icon, NumberField, NumberPad, Screen, SectionLabel, Sheet, showToast, T, TextField, useNumberField } from '../components';
+import { applyNumberKey, Button, Card, Icon, NumberField, NumberPad, Screen, SectionLabel, Sheet, showToast, T, TextField, useNumberField, LinkButton } from '../components';
 import { api, type Food, type OffFood } from '../lib/api';
 import { notify } from '../lib/dialog';
-import { useTheme } from '../theme';
+import { FontSize, Radius, useTheme } from '../theme';
 import type { FoodStackParams } from '../navigation/types';
 
 interface Ingredient {
@@ -116,7 +116,7 @@ export function DishBuilderTab({ slot, date, goDay }: { slot: string; date: stri
 
   return (
     <View>
-      <T w={600} size={14} color={t.text2} style={{ marginBottom: 16, lineHeight: 20 }}>
+      <T w={400} size={13} color={t.ink2} style={{ marginBottom: 16, lineHeight: 20 }}>
         Add what went into the dish, enter the cooked weight, then how much you ate — we&rsquo;ll do the math.
       </T>
 
@@ -128,23 +128,23 @@ export function DishBuilderTab({ slot, date, goDay }: { slot: string; date: stri
               <Pressable
                 key={d.id}
                 onPress={() => setRelog(d)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderBottomWidth: i === dishes.data!.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderBottomWidth: i === dishes.data!.length - 1 ? 0 : 1, borderBottomColor: t.line }}
               >
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <T w={800} size={15} numberOfLines={1}>
+                  <T w={700} size={15} numberOfLines={1}>
                     {d.name}
                   </T>
-                  <T num w={700} size={12} color={t.text3}>
+                  <T num w={600} size={13} color={t.muted}>
                     {Math.round(d.kcal_100g)} kcal / 100 g
                   </T>
                 </View>
-                <T w={800} size={13} color={t.accentPress}>
+                <T w={700} size={13} color={t.accentInk}>
                   I had → g
                 </T>
               </Pressable>
             ))}
           </Card>
-          <T w={600} size={12} color={t.text3} style={{ marginTop: 8, marginLeft: 4 }}>
+          <T w={400} size={13} color={t.muted} style={{ marginTop: 8, marginLeft: 4 }}>
             Or build a new one below.
           </T>
         </View>
@@ -155,30 +155,27 @@ export function DishBuilderTab({ slot, date, goDay }: { slot: string; date: stri
       <Card pad={16} style={{ marginBottom: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: ingredients.length ? 4 : 0 }}>
           <SectionLabel>Ingredients</SectionLabel>
-          <Pressable onPress={() => setPickerOpen(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: t.accentSoft, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999 }}>
-            <Icon name="plus" size={15} stroke={2.6} color={t.accentPress} />
-            <T w={800} size={13} color={t.accentPress}>
-              Add
-            </T>
-          </Pressable>
+          <Button variant="soft" size="sm" icon="plus" onPress={() => setPickerOpen(true)}>
+            Add
+          </Button>
         </View>
         {ingredients.length === 0 ? (
-          <T w={600} size={14} color={t.text3} style={{ paddingTop: 8 }}>
+          <T w={400} size={13} color={t.muted} style={{ paddingTop: 8 }}>
             No ingredients yet — tap Add.
           </T>
         ) : (
           ingredients.map((i, idx) => (
             <Pressable key={i.id} onLongPress={() => removeIngredient(i.id)} delayLongPress={250}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 11, borderBottomWidth: idx === ingredients.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 11, borderBottomWidth: idx === ingredients.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
                 <View style={{ flex: 1, paddingRight: 10 }}>
-                  <T w={700} size={15} numberOfLines={1}>
+                  <T w={600} size={15} numberOfLines={1}>
                     {i.name}
                   </T>
-                  <T num w={700} size={12} color={t.text3}>
+                  <T num w={600} size={13} color={t.muted}>
                     {i.grams} g
                   </T>
                 </View>
-                <T num w={800} size={15}>
+                <T num w={700} size={15}>
                   {Math.round((i.kcal_100g * i.grams) / 100)}
                 </T>
               </View>
@@ -186,11 +183,11 @@ export function DishBuilderTab({ slot, date, goDay }: { slot: string; date: stri
           ))
         )}
         {ingredients.length ? (
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.hairline }}>
-            <T w={800} size={14} color={t.text2}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line }}>
+            <T w={700} size={13} color={t.ink2}>
               Whole dish · raw {summed} g
             </T>
-            <T num w={800} size={18}>
+            <T num w={700} size={18}>
               {Math.round(totals.kcal)} kcal
             </T>
           </View>
@@ -208,22 +205,22 @@ export function DishBuilderTab({ slot, date, goDay }: { slot: string; date: stri
       <View style={{ marginBottom: 14 }}>
         <NumberPad onKey={pressNum} keyHeight={50} />
       </View>
-      <T w={600} size={12} color={t.text3} style={{ marginTop: -2, marginBottom: 14 }}>
+      <T w={400} size={13} color={t.muted} style={{ marginTop: -2, marginBottom: 14 }}>
         Cooked weight defaults to the raw total — weigh the finished dish if water cooked off.
       </T>
 
       {ingredients.length && ateGrams > 0 ? (
-        <Card pad={20} style={{ marginBottom: 16, backgroundColor: t.accentSofter }}>
+        <Card pad={20} style={{ marginBottom: 16 }}>
           <SectionLabel>You ate</SectionLabel>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-            <T num w={800} size={40} color={t.accentPress} numberOfLines={1} style={{ flexShrink: 1 }}>
+            <T num w={700} size={FontSize.heroPhone} numberOfLines={1} style={{ flexShrink: 1 }}>
               {ateKcal}
             </T>
-            <T w={800} size={16} color={t.text2}>
+            <T w={700} size={15} color={t.ink2}>
               kcal
             </T>
           </View>
-          <T w={700} size={13} color={t.text2} style={{ marginTop: 4 }}>
+          <T w={600} size={13} color={t.ink2} style={{ marginTop: 4 }}>
             {ateGrams} g of {cooked} g · {per100.kcal} kcal / 100 g
           </T>
         </Card>
@@ -237,7 +234,7 @@ export function DishBuilderTab({ slot, date, goDay }: { slot: string; date: stri
           Save dish to my foods
         </Button>
       </View>
-      <T w={600} size={12} color={t.text3} style={{ textAlign: 'center', marginTop: 12 }}>
+      <T w={400} size={13} color={t.muted} style={{ textAlign: 'center', marginTop: 12 }}>
         Tip: long-press an ingredient to remove it. Saved dishes can be logged again from Favorites.
       </T>
 
@@ -270,19 +267,19 @@ function DishRelogSheet({ dish, slot, date, onClose, onLogged }: { dish: Food | 
   };
   return (
     <Sheet visible={!!dish} onClose={onClose} title={dish.name}>
-      <T w={700} size={14} color={t.text3} style={{ marginTop: -6, marginBottom: 12 }}>
+      <T w={600} size={13} color={t.muted} style={{ marginTop: -6, marginBottom: 12 }}>
         How much of this dish did you have?
       </T>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <T num w={800} size={30}>
+          <T num w={700} size={24}>
             {grams.value || '0'}
           </T>
-          <T w={800} size={15} color={t.text3}>
+          <T w={700} size={15} color={t.muted}>
             g
           </T>
         </View>
-        <T num w={800} size={24} color={t.accentPress}>
+        <T num w={700} size={24}>
           {kcal} kcal
         </T>
       </View>
@@ -340,19 +337,19 @@ function IngredientPicker({ visible, onClose, onAdd }: { visible: boolean; onClo
   };
 
   const Row = ({ name, sub, onPress }: { name: string; sub: string; onPress: () => void }) => (
-    <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.hairline }}>
-      <View style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="food" size={20} color={t.text3} />
+    <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.line }}>
+      <View style={{ width: 38, height: 38, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="food" size={20} color={t.muted} />
       </View>
       <View style={{ flex: 1 }}>
-        <T w={800} size={15} numberOfLines={1}>
+        <T w={700} size={15} numberOfLines={1}>
           {name}
         </T>
-        <T w={700} size={12} color={t.text3}>
+        <T w={600} size={13} color={t.muted}>
           {sub}
         </T>
       </View>
-      <Icon name="plus" size={18} stroke={2.6} color={t.accentPress} />
+      <Icon name="plus" size={18} color={t.ink} />
     </Pressable>
   );
 
@@ -360,7 +357,7 @@ function IngredientPicker({ visible, onClose, onAdd }: { visible: boolean; onClo
     <Sheet visible={visible} onClose={() => { reset(); onClose(); }} title="Add ingredient">
       {pending || manual ? (
         <View>
-          <T w={800} size={17} style={{ marginBottom: 12 }}>
+          <T w={700} size={15} style={{ marginBottom: 12 }}>
             {manual ? 'Manual ingredient' : pending?.name}
           </T>
           {manual ? (
@@ -370,11 +367,11 @@ function IngredientPicker({ visible, onClose, onAdd }: { visible: boolean; onClo
             </>
           ) : null}
           <SectionLabel style={{ marginBottom: 6 }}>Amount used</SectionLabel>
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderWidth: 1.5, borderColor: t.hairline, borderRadius: 13, paddingHorizontal: 14, marginBottom: 12 }}>
-            <T num w={800} size={22} color={t.text} style={{ flex: 1, paddingVertical: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderWidth: 1, borderColor: t.lineStrong, borderRadius: Radius.field, paddingHorizontal: 14, marginBottom: 12 }}>
+            <T num w={700} size={24} color={t.ink} style={{ flex: 1, paddingVertical: 12 }}>
               {gramsPad.value || '0'}
             </T>
-            <T w={700} size={13} color={t.text3}>
+            <T w={600} size={13} color={t.muted}>
               grams
             </T>
           </View>
@@ -409,11 +406,9 @@ function IngredientPicker({ visible, onClose, onAdd }: { visible: boolean; onClo
               {foods.data.slice(0, 8).map((f) => <Row key={`f-${f.id}`} name={f.name} sub={`${Math.round(f.kcal_100g)} kcal / 100 g`} onPress={() => setPending(foodToPick(f))} />)}
             </>
           ) : null}
-          <Pressable onPress={() => setManual(true)} style={{ alignItems: 'center', paddingVertical: 16 }}>
-            <T w={800} size={14} color={t.text3}>
-              Enter manually instead
-            </T>
-          </Pressable>
+          <LinkButton tone="muted" onPress={() => setManual(true)} style={{ alignSelf: 'center', marginTop: 4 }}>
+            Enter manually instead
+          </LinkButton>
         </View>
       )}
     </Sheet>

@@ -110,7 +110,7 @@ export function SuggestMealSheet({ visible, slot, date, onClose }: { visible: bo
     <Sheet visible={visible} onClose={onClose} title="What should I eat?">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
         <CatSprite size={30} />
-        <T w={700} size={FontSize.meta} color={t.text2} style={{ flex: 1 }}>
+        <T w={600} size={FontSize.small} color={t.ink2} style={{ flex: 1 }}>
           Ideas for {SLOT_LABEL[slot] ?? slot} that fit what you’ve got left today.
         </T>
       </View>
@@ -119,14 +119,14 @@ export function SuggestMealSheet({ visible, slot, date, onClose }: { visible: bo
         <Card key={i} pad={14} style={{ marginBottom: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <T w={800} size={FontSize.body} numberOfLines={2}>
+              <T w={700} size={FontSize.body} numberOfLines={2}>
                 {s.name}
               </T>
-              <T num w={700} size={FontSize.caption} color={t.text3} style={{ marginTop: 2 }}>
+              <T num w={600} size={FontSize.small} color={t.muted} style={{ marginTop: 2 }}>
                 {Math.round(s.kcal)} kcal · P {Math.round(s.protein_g)} · C {Math.round(s.carb_g)} · F {Math.round(s.fat_g)}
               </T>
               {s.rationale ? (
-                <T w={600} size={FontSize.caption} color={t.text2} style={{ marginTop: 4, lineHeight: 17 }}>
+                <T w={400} size={FontSize.small} color={t.ink2} style={{ marginTop: 4, lineHeight: 17 }}>
                   {s.rationale}
                 </T>
               ) : null}
@@ -140,19 +140,19 @@ export function SuggestMealSheet({ visible, slot, date, onClose }: { visible: bo
 
       {loading ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 }}>
-          <ActivityIndicator color={t.accent} />
-          <T w={700} size={FontSize.meta} color={t.text2}>
+          <ActivityIndicator color={t.accentInk} />
+          <T w={600} size={FontSize.small} color={t.ink2}>
             {items.length ? 'Thinking of more…' : 'Looking at what fits…'}
           </T>
         </View>
       ) : null}
       {error ? (
-        <T w={700} size={FontSize.meta} color={t.caution} style={{ paddingVertical: 8 }}>
+        <T w={600} size={FontSize.small} color={t.badInk} style={{ paddingVertical: 8 }}>
           {error}
         </T>
       ) : !loading && !items.length ? (
-        <Pressable onPress={onClose} style={{ paddingVertical: 8 }}>
-          <T w={600} size={FontSize.meta} color={t.text3}>
+        <Pressable onPress={onClose} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <T w={400} size={FontSize.small} color={t.muted}>
             Nothing to suggest right now — you’re all set 🐾
           </T>
         </Pressable>

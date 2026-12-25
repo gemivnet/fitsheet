@@ -1,4 +1,4 @@
-// CalorieRing.tsx — the hero. On web we draw it with Skia (gradient + glow, springy) once CanvasKit
+// CalorieRing.tsx — the hero. On web we draw it with Skia (glow, springy) once CanvasKit
 // has loaded; until then — and on any failure, or on native — we fall back to this SVG ring. The
 // fallback is the safety net: if the WASM never loads, the app still shows a perfectly good ring.
 
@@ -6,7 +6,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { WithSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
-import { Font, tnum, useTheme } from '../theme';
+import { FontSize, tnum, useTheme } from '../theme';
 import { T } from './primitives';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -27,7 +27,7 @@ export function CalorieRingSvg({ consumed, goal, size = 230, stroke = 20, label 
   const r = (size - stroke) / 2;
   const C = 2 * Math.PI * r;
   const remaining = goal - consumed;
-  const ringColor = over ? t.caution : t.accent;
+  const ringColor = over ? t.dataOrange : t.accentInk;
 
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -43,7 +43,7 @@ export function CalorieRingSvg({ consumed, goal, size = 230, stroke = 20, label 
   return (
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={t.accentSofter} strokeWidth={stroke} />
+        <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={t.line} strokeWidth={stroke} />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
@@ -57,10 +57,10 @@ export function CalorieRingSvg({ consumed, goal, size = 230, stroke = 20, label 
         />
       </Svg>
       <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-        <T num w={800} size={size * 0.27} color={over ? t.caution : t.text} style={{ lineHeight: size * 0.3, fontFamily: Font[800] }}>
+        <T num w={700} size={FontSize.heroPhone} color={over ? t.warnInk : t.ink} style={{ lineHeight: FontSize.heroPhone + 4 }}>
           {Math.abs(remaining)}
         </T>
-        <T w={800} size={14} color={t.text2} style={[{ marginTop: 4 }, tnum]}>
+        <T w={500} size={FontSize.small} color={t.ink2} style={[{ marginTop: 4 }, tnum]}>
           {over ? 'over goal' : label}
         </T>
       </View>

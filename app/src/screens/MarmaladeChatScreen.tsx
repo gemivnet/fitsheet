@@ -7,12 +7,12 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, CatSprite, Chip, Icon, showToast, SuggestMealSheet, T } from '../components';
+import { Button, CatSprite, Chip, Icon, showToast, SuggestMealSheet, T, IconButton } from '../components';
 import { api, type ChatAction, type ChatTurn } from '../lib/api';
 import { slotForNow, todayStr } from '../lib/date';
 import { per100g } from '../lib/portion';
 import { navigate } from '../navigation/ref';
-import { Font, useTheme } from '../theme';
+import { Control, font, FontSize, Radius, useTheme } from '../theme';
 
 const goScreen = (screen: NonNullable<ChatAction['screen']>) => {
   if (screen === 'day') navigate('Food', { screen: 'FoodDay' });
@@ -113,18 +113,18 @@ export function MarmaladeChatScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: t.page, paddingTop: insets.top }}>
       {/* header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.hairline }}>
-        <Pressable onPress={() => nav.goBack()} hitSlop={10}>
-          <Icon name="chevL" size={26} color={t.text2} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
+        <Pressable onPress={() => nav.goBack()} style={{ width: Control, height: Control, marginLeft: -10, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="chevL" size={26} color={t.ink2} />
         </Pressable>
         <CatSprite size={34} />
         <View>
-          <T w={800} size={18}>
+          <T w={700} size={18}>
             Marmalade
           </T>
-          <T w={700} size={12} color={t.text3}>
+          <T w={600} size={13} color={t.muted}>
             here for the tricky moments
           </T>
         </View>
@@ -174,23 +174,17 @@ export function MarmaladeChatScreen() {
         ) : null}
 
         {/* input */}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 8, borderTopWidth: 1, borderTopColor: t.hairline, backgroundColor: t.surface }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 8, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.surface }}>
           <TextInput
             value={input}
             onChangeText={setInput}
             placeholder="Tell Marmalade what's up…"
-            placeholderTextColor={t.text3}
+            placeholderTextColor={t.muted}
             multiline
             onSubmitEditing={onSend}
-            style={{ flex: 1, maxHeight: 120, fontFamily: Font[600], fontSize: 15, color: t.text, backgroundColor: t.surface2, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 }}
+            style={{ flex: 1, minWidth: 0, minHeight: Control, maxHeight: 120, ...font(400), fontSize: FontSize.body, color: t.ink, backgroundColor: t.surface, borderWidth: 1, borderColor: t.lineStrong, borderRadius: Radius.field, paddingHorizontal: 14, paddingVertical: 11 }}
           />
-          <Pressable
-            onPress={onSend}
-            disabled={!input.trim() || chat.isPending}
-            style={{ width: 42, height: 42, borderRadius: 999, backgroundColor: input.trim() && !chat.isPending ? t.accent : t.surface2, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Icon name="trend" size={20} stroke={2.6} color={input.trim() && !chat.isPending ? '#fff' : t.text3} />
-          </Pressable>
+          <IconButton icon="trend" variant="primary" onPress={onSend} disabled={!input.trim() || chat.isPending} />
         </View>
       </KeyboardAvoidingView>
 
@@ -202,8 +196,8 @@ export function MarmaladeChatScreen() {
 function ActionConfirm({ label, cta, busy, onConfirm, onCancel }: { label: string; cta: string; busy: boolean; onConfirm: () => void; onCancel: () => void }) {
   const t = useTheme();
   return (
-    <View style={[{ backgroundColor: t.surface, borderRadius: 16, borderWidth: 1, borderColor: t.hairline, padding: 12 }, t.shadowSm]}>
-      <T w={800} size={14} numberOfLines={2} style={{ marginBottom: 10 }}>
+    <View style={[{ backgroundColor: t.surface, borderRadius: Radius.card, borderWidth: 1, borderColor: t.line, padding: 12 }, t.shadowCard]}>
+      <T w={700} size={13} numberOfLines={2} style={{ marginBottom: 10 }}>
         {label}
       </T>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -212,11 +206,9 @@ function ActionConfirm({ label, cta, busy, onConfirm, onCancel }: { label: strin
             {busy ? 'Working…' : cta}
           </Button>
         </View>
-        <Pressable onPress={onCancel} hitSlop={8} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.hairline }}>
-          <T w={800} size={13} color={t.text2}>
-            Not now
-          </T>
-        </Pressable>
+        <Button variant="ghost" size="sm" onPress={onCancel}>
+          Not now
+        </Button>
       </View>
     </View>
   );
@@ -230,17 +222,17 @@ function Bubble({ role, text, thinking }: { role: 'user' | 'assistant'; text: st
       <View
         style={{
           maxWidth: '82%',
-          backgroundColor: mine ? t.accent : t.surface,
-          borderWidth: mine ? 0 : 1,
-          borderColor: t.hairline,
-          borderRadius: 18,
-          borderBottomRightRadius: mine ? 4 : 18,
-          borderBottomLeftRadius: mine ? 18 : 4,
+          backgroundColor: mine ? t.accentSoft : t.surface,
+          borderWidth: 1,
+          borderColor: mine ? t.accentSoft : t.line,
+          borderRadius: Radius.card,
+          borderBottomRightRadius: mine ? 4 : Radius.card,
+          borderBottomLeftRadius: mine ? Radius.card : 4,
           paddingHorizontal: 14,
           paddingVertical: 10,
         }}
       >
-        <T w={600} size={15} color={mine ? '#fff' : t.text} style={{ lineHeight: 21, fontStyle: thinking ? 'italic' : 'normal' }}>
+        <T w={400} size={15} color={t.ink} style={{ lineHeight: 21, fontStyle: thinking ? 'italic' : 'normal' }}>
           {thinking ? 'Marmalade is thinking…' : text}
         </T>
       </View>

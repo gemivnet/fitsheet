@@ -1,19 +1,18 @@
-// primitives.tsx — fitsheet shared UI, ported from the handoff (components.jsx).
-// Calorie-first, warm & encouraging. Colors come from useTheme(); fonts are Nunito by weight.
+// primitives.tsx — fitsheet shared UI, drawn the way Stylesheet's Soft style draws it (src/sheet.css
+// in gemivnet/stylesheet): 44px controls, pill buttons, 20px cards. Colors come from useTheme().
 
 import React from 'react';
-import { Pressable, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import { Font, FontSize, Radius, tnum, useTheme, type FontWeight, type Theme } from '../theme';
+import { Platform, Pressable, Switch, Text, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Control, FontSize, PHONE, Radius, Space, font, tnum, useTheme, type FontWeight, type Theme } from '../theme';
 import { Icon, type IconName } from './Icon';
 
 type Macro = 'pro' | 'carb' | 'fat';
-const macroColor = (t: Theme, v: Macro) => ({ pro: t.pro, carb: t.carb, fat: t.fat })[v];
-const macroSoft = (t: Theme, v: Macro) => ({ pro: t.proSoft, carb: t.carbSoft, fat: t.fatSoft })[v];
+const macroColor = (t: Theme, v: Macro) => ({ pro: t.dataViolet, carb: t.dataTeal, fat: t.dataBlue })[v];
 
-// ── Themed text — Nunito by weight, optional tabular numerals ───────────────
+// ── Themed text, optional tabular numerals ──────────────────────────────────
 export function T({
-  w = 600,
-  size = 16,
+  w = 400,
+  size = FontSize.body,
   color,
   num,
   style,
@@ -30,20 +29,17 @@ export function T({
 }) {
   const t = useTheme();
   return (
-    <Text
-      numberOfLines={numberOfLines}
-      style={[{ fontFamily: Font[w], fontSize: size, color: color ?? t.text }, num ? tnum : null, style]}
-    >
+    <Text numberOfLines={numberOfLines} style={[font(w), { fontSize: size, color: color ?? t.ink }, num ? tnum : null, style]}>
       {children}
     </Text>
   );
 }
 
-// ── Card ────────────────────────────────────────────────────────────────────
+// ── Card (ss-panel) ─────────────────────────────────────────────────────────
 export function Card({
   children,
   style,
-  pad = 22,
+  pad,
   onPress,
 }: {
   children: React.ReactNode;
@@ -52,8 +48,12 @@ export function Card({
   onPress?: () => void;
 }) {
   const t = useTheme();
+  const { width } = useWindowDimensions();
+  const padding = pad ?? (width <= PHONE ? Space[4] : Space[5]);
   const body = (
-    <View style={[{ backgroundColor: t.surface, borderRadius: Radius.card, padding: pad }, t.shadow, style]}>{children}</View>
+    <View style={[{ backgroundColor: t.surface, borderRadius: Radius.card, borderWidth: 1, borderColor: t.line, padding }, t.shadowCard, style]}>
+      {children}
+    </View>
   );
   if (!onPress) return body;
   return (
@@ -63,17 +63,20 @@ export function Card({
   );
 }
 
+/** A card or section title (ss-panel-title). */
 export function SectionLabel({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
   const t = useTheme();
-  return (
-    <Text style={[{ fontFamily: Font[800], fontSize: FontSize.label, letterSpacing: 0.7, textTransform: 'uppercase', color: t.text3 }, style]}>
-      {children}
-    </Text>
-  );
+  return <Text style={[font(600), { fontSize: FontSize.body, color: t.ink }, style]}>{children}</Text>;
 }
 
-// ── Button ──────────────────────────────────────────────────────────────────
-type ButtonVariant = 'primary' | 'soft' | 'success' | 'ghost';
+/** The label above a field or a set of choices (ss-label). */
+export function FieldLabel({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
+  const t = useTheme();
+  return <Text style={[font(500), { fontSize: FontSize.small, color: t.ink2, marginBottom: Space[1] }, style]}>{children}</Text>;
+}
+
+// ── Button (ss-btn) ─────────────────────────────────────────────────────────
+type ButtonVariant = 'primary' | 'soft' | 'success' | 'ghost' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 export function Button({
@@ -94,94 +97,195 @@ export function Button({
   onPress?: () => void;
 }) {
   const t = useTheme();
-  const padV = size === 'lg' ? 18 : size === 'sm' ? 9 : 14;
-  const padH = size === 'lg' ? 24 : size === 'sm' ? 14 : 20;
-  const fz = size === 'lg' ? 19 : size === 'sm' ? 14 : 17;
-  const variants: Record<ButtonVariant, { bg: string; fg: string; ring?: string; shadow?: Theme['shadow'] }> = {
-    primary: {
-      bg: t.accent,
-      fg: '#fff',
-      shadow: { shadowColor: t.accent, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
-    },
-    soft: { bg: t.accentSoft, fg: t.accentPress },
-    success: { bg: t.success, fg: '#fff' },
-    ghost: { bg: 'transparent', fg: t.text2, ring: t.hairline },
-  };
-  const v = variants[variant];
+  const quiet = { bg: t.surface, edge: t.lineStrong, fg: t.ink, mark: t.ink };
+  const v = {
+    primary: { bg: t.accent, edge: t.accent, fg: t.onAccent, mark: t.onAccent },
+    soft: quiet,
+    success: { ...quiet, mark: t.goodInk },
+    ghost: { bg: 'transparent', edge: 'transparent', fg: t.ink2, mark: t.ink2 },
+    danger: { bg: t.surface, edge: t.badInk, fg: t.badInk, mark: t.badInk },
+  }[variant];
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       style={({ pressed }) => [
         {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 9,
-          paddingVertical: padV,
-          paddingHorizontal: padH,
-          borderRadius: 999,
+          gap: Space[2],
+          minHeight: Control,
+          paddingVertical: Space[2],
+          paddingHorizontal: full ? Space[3] : size === 'sm' ? 14 : 20, // ss-btn's own side padding in Soft
+          borderRadius: Radius.full,
+          borderWidth: 1,
+          borderColor: v.edge,
           backgroundColor: v.bg,
           alignSelf: full ? 'stretch' : 'flex-start',
           width: full ? '100%' : undefined,
-          borderWidth: v.ring ? 1.5 : 0,
-          borderColor: v.ring,
         },
-        v.shadow,
-        pressed ? { transform: [{ scale: 0.98 }], opacity: 0.92 } : null,
+        pressed ? { opacity: 0.85 } : null,
         style,
       ]}
     >
-      {icon ? <Icon name={icon} size={size === 'lg' ? 22 : 18} stroke={2.4} color={v.fg} /> : null}
-      <Text style={{ fontFamily: Font[800], fontSize: fz, color: v.fg }}>{children}</Text>
+      {icon ? <Icon name={icon} size={18} color={v.mark} /> : null}
+      <Text style={[font(700), { fontSize: size === 'sm' ? FontSize.small : FontSize.body, color: v.fg, textAlign: 'center', flexShrink: 1 }]}>
+        {children}
+      </Text>
     </Pressable>
   );
 }
 
-// ── Chip ──────────────────────────────────────────────────────────────────
+/** A button that is only an icon (ss-btn-icon). */
+export function IconButton({
+  icon,
+  onPress,
+  variant = 'quiet',
+  size = Control,
+  disabled,
+  style,
+}: {
+  icon: IconName;
+  onPress?: () => void;
+  variant?: 'quiet' | 'primary';
+  size?: number;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const t = useTheme();
+  const primary = variant === 'primary';
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        {
+          width: size,
+          height: size,
+          borderRadius: Radius.full,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: 1,
+          borderColor: primary ? t.accent : t.lineStrong,
+          backgroundColor: primary ? t.accent : t.surface,
+        },
+        disabled ? { opacity: 0.5 } : null,
+        pressed ? { opacity: 0.85 } : null,
+        style,
+      ]}
+    >
+      <Icon name={icon} size={20} color={primary ? t.onAccent : t.ink} />
+    </Pressable>
+  );
+}
+
+/** Words you can press: a link, or a quiet action inside a line. Always 44px tall. */
+export function LinkButton({
+  children,
+  onPress,
+  tone = 'accent',
+  size = FontSize.small,
+  icon,
+  disabled,
+  style,
+}: {
+  children: React.ReactNode;
+  onPress?: () => void;
+  tone?: 'accent' | 'muted' | 'bad';
+  size?: number;
+  icon?: IconName;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const t = useTheme();
+  const color = { accent: t.accentInk, muted: t.ink2, bad: t.badInk }[tone];
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      style={[{ minHeight: Control, minWidth: Control, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space[1] }, style]}
+    >
+      {icon ? <Icon name={icon} size={16} color={color} /> : null}
+      <Text style={[font(600), { fontSize: size, color }]}>{children}</Text>
+    </Pressable>
+  );
+}
+
+// ── Tag (ss-tag): a word that is not pressed. A tone means status, never a category. ──
+export function Tag({ children, tone, icon }: { children: React.ReactNode; tone?: 'good' | 'warn' | 'bad'; icon?: IconName }) {
+  const t = useTheme();
+  const v = tone
+    ? { good: { bg: t.goodSoft, fg: t.goodInk }, warn: { bg: t.warnSoft, fg: t.warnInk }, bad: { bg: t.badSoft, fg: t.badInk } }[tone]
+    : { bg: t.surface, fg: t.ink2 };
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: Space[1],
+        paddingVertical: 1,
+        paddingHorizontal: Space[2],
+        borderRadius: Radius.full,
+        borderWidth: 1,
+        borderColor: tone ? 'transparent' : t.line,
+        backgroundColor: v.bg,
+      }}
+    >
+      {icon ? <Icon name={icon} size={14} color={v.fg} /> : null}
+      <Text style={[font(500), { fontSize: FontSize.small, color: v.fg }]}>{children}</Text>
+    </View>
+  );
+}
+
+// ── Chip (ss-chip): on or off ───────────────────────────────────────────────
 export function Chip({
   children,
-  color,
-  soft,
   active,
   icon,
   onPress,
   style,
 }: {
   children: React.ReactNode;
-  color?: string;
-  soft?: string;
   active?: boolean;
   icon?: IconName;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
-  const fg = active ? '#fff' : color ?? t.text2;
-  const Body = (
-    <View
+  const fg = active ? t.accentInk : t.ink2;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!active }}
       style={[
         {
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 6,
-          paddingVertical: 7,
-          paddingHorizontal: 13,
-          borderRadius: 999,
-          backgroundColor: active ? t.accent : soft ?? t.surface2,
-          borderWidth: active ? 0 : 1,
-          borderColor: t.hairline,
+          justifyContent: 'center',
+          gap: Space[1],
+          minHeight: Control,
+          minWidth: Control,
+          paddingHorizontal: Space[3],
+          borderRadius: Radius.full,
+          borderWidth: 1,
+          borderColor: active ? t.accentInk : t.lineStrong,
+          backgroundColor: active ? t.accentSoft : t.surface,
         },
         style,
       ]}
     >
-      {icon ? <Icon name={icon} size={15} stroke={2.4} color={fg} /> : null}
-      <Text style={{ fontFamily: Font[700], fontSize: 14, color: fg }}>{children}</Text>
-    </View>
+      {icon ? <Icon name={icon} size={16} color={fg} /> : null}
+      <Text style={[font(active ? 600 : 500), { fontSize: FontSize.small, color: fg }]}>{children}</Text>
+    </Pressable>
   );
-  return onPress ? <Pressable onPress={onPress}>{Body}</Pressable> : Body;
 }
 
-// ── Segmented control ───────────────────────────────────────────────────────
+// ── Segmented control (ss-seg) ──────────────────────────────────────────────
 export function SegmentedControl({
   options,
   value,
@@ -196,29 +300,27 @@ export function SegmentedControl({
 }) {
   const t = useTheme();
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        gap: 4,
-        padding: 4,
-        backgroundColor: t.surface2,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: t.hairline,
-      }}
-    >
+    <View style={{ flexDirection: 'row', gap: 2, padding: 2, backgroundColor: t.sunken, borderRadius: Radius.field, borderWidth: 1, borderColor: t.lineStrong }}>
       {options.map((o) => {
         const on = o === value;
         return (
           <Pressable
             key={o}
             onPress={() => onChange?.(o)}
-            style={[
-              { flex: 1, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 11, alignItems: 'center', backgroundColor: on ? t.surface : 'transparent' },
-              on ? t.shadowSm : null,
-            ]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+            style={{
+              flexGrow: 1,
+              flexBasis: 0,
+              minHeight: Control,
+              paddingHorizontal: Space[1],
+              borderRadius: Radius.field - 2,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: on ? t.ink : 'transparent',
+            }}
           >
-            <Text style={{ fontFamily: Font[800], fontSize: 15, color: on ? t.text : t.text3 }}>{labels?.[o] ?? o}</Text>
+            <Text style={[font(on ? 600 : 500), { fontSize: FontSize.small, color: on ? t.page : t.ink2, textAlign: 'center' }]}>{labels?.[o] ?? o}</Text>
           </Pressable>
         );
       })}
@@ -226,7 +328,15 @@ export function SegmentedControl({
   );
 }
 
-// ── Progress bar ────────────────────────────────────────────────────────────
+// ── On/off switch ───────────────────────────────────────────────────────────
+export function Toggle({ value, onValueChange }: { value: boolean; onValueChange: (v: boolean) => void }) {
+  const t = useTheme();
+  // react-native-web paints the "on" thumb its own teal unless told otherwise
+  const webOnly = Platform.OS === 'web' ? { activeThumbColor: t.surface } : null;
+  return <Switch value={value} onValueChange={onValueChange} trackColor={{ false: t.lineStrong, true: t.accentInk }} thumbColor={t.surface} {...webOnly} />;
+}
+
+// ── Meter (ss-meter): a value against a limit; past the limit is orange, after a gap ──
 export function ProgressBar({
   value,
   max,
@@ -241,32 +351,32 @@ export function ProgressBar({
   showOver?: boolean;
 }) {
   const t = useTheme();
-  const pct = Math.min(1, value / max);
-  const over = value > max;
-  const colors = { accent: t.accent, success: t.success, caution: t.caution };
-  const fill = over && showOver ? t.caution : colors[tone];
+  const over = !!showOver && value > max;
+  const fill = { accent: t.accentInk, success: t.goodInk, caution: t.warnInk }[tone];
+  const pct = over ? max / value : Math.min(1, value / max);
   return (
-    <View style={{ height, borderRadius: height, backgroundColor: t.surface2, overflow: 'hidden', borderWidth: 1, borderColor: t.hairline }}>
-      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: height, backgroundColor: fill }} />
+    <View style={{ height, flexDirection: 'row', gap: 2, borderRadius: height / 2, backgroundColor: t.sunken, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
+      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: height / 2, backgroundColor: fill }} />
+      {over ? <View style={{ flex: 1, height: '100%', borderRadius: height / 2, backgroundColor: t.dataOrange }} /> : null}
     </View>
   );
 }
 
-// ── Macro mini-bar + chip ───────────────────────────────────────────────────
+// ── Macro mini-bar + tag ────────────────────────────────────────────────────
 export function MacroBar({ label, value, goal, varName }: { label: string; value: number; goal: number; varName: Macro }) {
   const t = useTheme();
-  const c = macroColor(t, varName);
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-        <Text style={{ fontFamily: Font[800], fontSize: 13, color: c }}>{label}</Text>
-        <Text style={[{ fontFamily: Font[700], fontSize: 13, color: t.text3 }, tnum]}>
-          {value}
-          <Text style={{ fontSize: 11 }}>g</Text>
-        </Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: Space[1] }}>
+        <T w={500} size={FontSize.small} color={t.ink2}>
+          {label}
+        </T>
+        <T w={600} size={FontSize.small} num>
+          {value}g
+        </T>
       </View>
-      <View style={{ height: 7, borderRadius: 7, backgroundColor: macroSoft(t, varName), overflow: 'hidden' }}>
-        <View style={{ width: `${Math.min(100, (value / goal) * 100)}%`, height: '100%', borderRadius: 7, backgroundColor: c }} />
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: t.sunken, borderWidth: 1, borderColor: t.line, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.min(100, (value / goal) * 100)}%`, height: '100%', borderRadius: 4, backgroundColor: macroColor(t, varName) }} />
       </View>
     </View>
   );
@@ -274,29 +384,28 @@ export function MacroBar({ label, value, goal, varName }: { label: string; value
 
 export function MacroChip({ label, grams, varName }: { label: string; grams: number; varName: Macro }) {
   const t = useTheme();
-  const c = macroColor(t, varName);
   return (
     <View
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 5,
-        paddingVertical: 3,
-        paddingLeft: 7,
-        paddingRight: 9,
-        borderRadius: 999,
-        backgroundColor: macroSoft(t, varName),
+        gap: Space[1],
+        paddingVertical: 1,
+        paddingHorizontal: Space[2],
+        borderRadius: Radius.full,
+        borderWidth: 1,
+        borderColor: t.line,
       }}
     >
-      <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c }} />
-      <Text style={{ fontFamily: Font[800], fontSize: 12, color: c }}>
-        {label} <Text style={tnum}>{grams}g</Text>
-      </Text>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: macroColor(t, varName) }} />
+      <T num size={FontSize.tick} color={t.ink2}>
+        {label} {grams}g
+      </T>
     </View>
   );
 }
 
-// ── Food row ────────────────────────────────────────────────────────────────
+// ── Food row (ss-rows) ──────────────────────────────────────────────────────
 export interface FoodRowData {
   name: string;
   grams: number;
@@ -307,38 +416,25 @@ export interface FoodRowData {
 export function FoodRow({ name, grams, kcal, macros, eatingOut, last }: FoodRowData & { last?: boolean }) {
   const t = useTheme();
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 14,
-        paddingVertical: 13,
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: t.hairline,
-      }}
-    >
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3], paddingVertical: Space[3], borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 4 }}>
-          <T w={700} size={16} numberOfLines={1} style={{ flexShrink: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space[2], marginBottom: Space[1] }}>
+          <T w={600} numberOfLines={1} style={{ flexShrink: 1 }}>
             {name}
           </T>
-          {eatingOut ? (
-            <View style={{ paddingVertical: 2, paddingHorizontal: 7, borderRadius: 999, backgroundColor: t.cautionSoft }}>
-              <Text style={{ fontFamily: Font[800], fontSize: 11, color: t.caution }}>🍔 out</Text>
-            </View>
-          ) : null}
+          {eatingOut ? <Tag>🍔 out</Tag> : null}
         </View>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: Space[1] }}>
           {macros.map((m) => (
             <MacroChip key={m.label} label={m.label[0]} grams={m.grams} varName={m.varName} />
           ))}
         </View>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <T w={800} size={17} num>
+        <T w={700} num>
           {kcal}
         </T>
-        <T w={700} size={12} num color={t.text3}>
+        <T size={FontSize.small} num color={t.muted}>
           {grams} g
         </T>
       </View>
@@ -346,7 +442,7 @@ export function FoodRow({ name, grams, kcal, macros, eatingOut, last }: FoodRowD
   );
 }
 
-// ── Empty state ─────────────────────────────────────────────────────────────
+// ── Empty state (ss-empty) ──────────────────────────────────────────────────
 export function EmptyState({
   icon = 'flame',
   title,
@@ -362,22 +458,16 @@ export function EmptyState({
 }) {
   const t = useTheme();
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 34, paddingHorizontal: 24 }}>
-      <View style={{ width: 72, height: 72, marginBottom: 16, borderRadius: 999, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={32} stroke={2} color={t.text3} />
-      </View>
-      <T w={800} size={18} style={{ marginBottom: 6 }}>
-        {title}
-      </T>
-      <T w={600} size={15} color={t.text2} style={{ textAlign: 'center', maxWidth: 280, lineHeight: 22 }}>
+    <View style={{ alignItems: 'center', gap: Space[2], paddingVertical: Space[5], paddingHorizontal: Space[4] }}>
+      <Icon name={icon} size={32} color={t.muted} />
+      <T w={600}>{title}</T>
+      <T color={t.ink2} style={{ textAlign: 'center', maxWidth: 320, lineHeight: 22 }}>
         {body}
       </T>
       {cta ? (
-        <View style={{ marginTop: 18 }}>
-          <Button variant="soft" icon="plus" onPress={onPressCta}>
-            {cta}
-          </Button>
-        </View>
+        <Button variant="soft" icon="plus" onPress={onPressCta} style={{ alignSelf: 'center' }}>
+          {cta}
+        </Button>
       ) : null}
     </View>
   );
@@ -385,13 +475,5 @@ export function EmptyState({
 
 // ── Round icon button (date nav etc.) ───────────────────────────────────────
 export function RoundBtn({ icon, onPress }: { icon: IconName; onPress?: () => void }) {
-  const t = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[{ width: 46, height: 46, borderRadius: 999, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }, t.shadowSm]}
-    >
-      <Icon name={icon} size={22} stroke={2.4} color={t.text2} />
-    </Pressable>
-  );
+  return <IconButton icon={icon} onPress={onPress} />;
 }

@@ -6,10 +6,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Font, useTheme } from '../theme';
-import { T } from './primitives';
+import { Control, font, FontSize, Radius, useTheme } from '../theme';
+import { FieldLabel, T } from './primitives';
 
-const FZ = 16;
+const FZ = FontSize.body;
 
 export function AutocompleteField({
   value,
@@ -107,30 +107,27 @@ export function AutocompleteField({
 
   return (
     <View style={{ marginBottom: 14 }}>
-      {label ? (
-        <T w={800} size={12} color={t.text3} style={{ textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>
-          {label}
-        </T>
-      ) : null}
+      {label ? <FieldLabel>{label}</FieldLabel> : null}
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: t.surface,
-          borderWidth: 1.5,
-          borderColor: suffix ? t.accent : t.hairline,
-          borderRadius: 13,
+          borderWidth: 1,
+          borderColor: suffix || focused ? t.accentInk : t.lineStrong,
+          borderRadius: Radius.field,
           paddingHorizontal: 14,
-          paddingVertical: 12,
+          minHeight: Control,
+          ...(focused ? { outlineStyle: 'solid' as const, outlineWidth: 2, outlineOffset: -1, outlineColor: t.accentInk } : null),
         }}
       >
         {/* ghost: typed part transparent (same glyphs → exact width), suffix grey */}
         {suffix ? (
-          <T numberOfLines={1} w={700} size={FZ} style={{ position: 'absolute', left: 14, right: 48, top: 12 }}>
-            <T w={700} size={FZ} color="transparent">
+          <T numberOfLines={1} size={FZ} style={{ position: 'absolute', left: 14, right: 58 }}>
+            <T size={FZ} color="transparent">
               {value}
             </T>
-            <T w={700} size={FZ} color={t.text3}>
+            <T size={FZ} color={t.muted}>
               {suffix}
             </T>
           </T>
@@ -142,23 +139,24 @@ export function AutocompleteField({
           onSubmitEditing={() => (suffix ? accept() : onSubmit?.())}
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 150)}
+          accessibilityLabel={label}
           placeholder={placeholder}
-          placeholderTextColor={t.text3}
+          placeholderTextColor={t.muted}
           autoFocus={autoFocus}
           autoCapitalize={autoCapitalize}
           returnKeyType="done"
-          style={{ flex: 1, padding: 0, fontFamily: Font[700], fontSize: FZ, color: t.text, backgroundColor: 'transparent' }}
+          style={{ flex: 1, minWidth: 0, padding: 0, ...font(400), fontSize: FZ, color: t.ink, backgroundColor: 'transparent', outlineWidth: 0 }}
         />
         {suffix ? (
-          <Pressable onPress={accept} hitSlop={8} style={{ marginLeft: 8, paddingVertical: 3, paddingHorizontal: 9, borderRadius: 8, backgroundColor: t.accentSoft }}>
-            <T w={800} size={13} color={t.accentPress}>
+          <Pressable onPress={accept} style={{ marginLeft: 8, marginRight: -13, marginVertical: -1, width: Control, height: Control, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accentSoft }}>
+            <T w={700} size={13} color={t.accentInk}>
               ⇥
             </T>
           </Pressable>
         ) : null}
       </View>
       {matches.length ? (
-        <View style={{ marginTop: 4, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, borderRadius: 12, overflow: 'hidden' }}>
+        <View style={{ marginTop: 4, backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: Radius.field, overflow: 'hidden' }}>
           {matches.map((c, i) => (
             <Pressable
               key={c}
@@ -166,9 +164,9 @@ export function AutocompleteField({
                 onChangeText(c);
                 setFocused(false);
               }}
-              style={{ paddingVertical: 11, paddingHorizontal: 14, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: t.hairline }}
+              style={{ minHeight: Control, justifyContent: 'center', paddingHorizontal: 14, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: t.line }}
             >
-              <T w={700} size={15}>
+              <T size={15}>
                 {c}
               </T>
             </Pressable>

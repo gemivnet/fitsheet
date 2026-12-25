@@ -5,10 +5,10 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Card, Checkbox, Icon, Screen, ScreenHeader, T, TextField } from '../components';
+import { Card, Checkbox, Icon, Screen, ScreenHeader, T, TextField, IconButton, LinkButton, Tag } from '../components';
 import { api, type WeeklyGoal } from '../lib/api';
 import { todayStr } from '../lib/date';
-import { useTheme } from '../theme';
+import { Control, useTheme } from '../theme';
 
 export function GoalsScreen() {
   const t = useTheme();
@@ -40,32 +40,25 @@ export function GoalsScreen() {
 
       <Card pad={16}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: items.length ? 8 : 4 }}>
-          <T w={800} size={16}>
+          <T w={700} size={15}>
             This week{items.length ? ` · ${done}/${items.length}` : ''}
           </T>
-          <Pressable onPress={() => suggest.mutate()} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            <Icon name="star" size={15} color={t.accentPress} />
-            <T w={800} size={13} color={t.accentPress}>
-              {suggest.isPending ? 'Thinking…' : 'Suggest'}
-            </T>
-          </Pressable>
+          <LinkButton icon="star" onPress={() => suggest.mutate()}>
+            {suggest.isPending ? 'Thinking…' : 'Suggest'}
+          </LinkButton>
         </View>
 
         {items.map((g) => (
           <View key={g.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
             <Checkbox checked={!!g.done} onToggle={g.auto ? undefined : () => toggle(g)} />
-            <T w={700} size={15} color={g.done ? t.text3 : t.text} style={{ flex: 1, textDecorationLine: g.done ? 'line-through' : 'none' }}>
+            <T w={600} size={15} color={g.done ? t.muted : t.ink} style={{ flex: 1, textDecorationLine: g.done ? 'line-through' : 'none' }}>
               {g.text}
             </T>
             {g.auto ? (
-              <View style={{ backgroundColor: t.surface2, paddingVertical: 2, paddingHorizontal: 7, borderRadius: 999 }}>
-                <T w={800} size={10} color={t.text3}>
-                  AUTO
-                </T>
-              </View>
+              <Tag>Auto</Tag>
             ) : (
-              <Pressable onPress={() => remove(g)} hitSlop={8}>
-                <T w={800} size={18} color={t.text3}>
+              <Pressable onPress={() => remove(g)} style={{ width: Control, height: Control, alignItems: 'center', justifyContent: 'center', marginVertical: -8 }}>
+                <T w={700} size={18} color={t.muted}>
                   ×
                 </T>
               </Pressable>
@@ -77,14 +70,12 @@ export function GoalsScreen() {
           <View style={{ flex: 1 }}>
             <TextField value={adding} onChangeText={setAdding} placeholder="Add your own goal…" />
           </View>
-          <Pressable onPress={addOwn} hitSlop={8} style={{ width: 40, height: 40, borderRadius: 999, backgroundColor: adding.trim() ? t.accent : t.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
-            <Icon name="plus" size={20} stroke={2.8} color={adding.trim() ? '#fff' : t.text3} />
-          </Pressable>
+          <IconButton icon="plus" variant={adding.trim() ? 'primary' : 'quiet'} onPress={addOwn} style={{ marginBottom: 12 }} />
         </View>
       </Card>
 
-      <T w={600} size={12} color={t.text3} style={{ textAlign: 'center', marginTop: 12, lineHeight: 18 }}>
-        Goals reset each week. The ones marked AUTO tick themselves from your logging, walks, and weigh-ins.
+      <T w={400} size={13} color={t.muted} style={{ textAlign: 'center', marginTop: 12, lineHeight: 18 }}>
+        Goals reset each week. The ones marked Auto tick themselves from your logging, walks, and weigh-ins.
       </T>
     </Screen>
   );

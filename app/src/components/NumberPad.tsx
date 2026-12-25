@@ -4,9 +4,9 @@
 
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useTheme } from '../theme';
+import { Control, FontSize, Radius, Space, useTheme } from '../theme';
 import { Icon } from './Icon';
-import { T } from './primitives';
+import { FieldLabel, T } from './primitives';
 
 const KEYS: string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back'];
 
@@ -37,7 +37,7 @@ export function useNumberField(initial = '0') {
 export function NumberPad({ onKey, keyHeight = 56 }: { onKey: (k: string) => void; keyHeight?: number }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space[2] }}>
       {KEYS.map((k) => (
         <Pressable
           key={k}
@@ -46,18 +46,18 @@ export function NumberPad({ onKey, keyHeight = 56 }: { onKey: (k: string) => voi
             width: '31.5%',
             flexGrow: 1,
             height: keyHeight,
-            borderRadius: 14,
+            borderRadius: Radius.field,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: pressed ? t.accentSoft : t.surface,
-            borderWidth: 1.5,
-            borderColor: t.hairline,
+            backgroundColor: pressed ? t.sunken : t.surface,
+            borderWidth: 1,
+            borderColor: t.lineStrong,
           })}
         >
           {k === 'back' ? (
-            <Icon name="chevL" size={22} stroke={2.4} color={t.text2} />
+            <Icon name="chevL" size={22} color={t.ink2} />
           ) : (
-            <T w={800} size={23}>
+            <T w={600} size={FontSize.page} num>
               {k}
             </T>
           )}
@@ -85,32 +85,30 @@ export function NumberField({
 }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} style={{ marginBottom: 12 }}>
-      {label ? (
-        <T w={800} size={12} color={t.text3} style={{ textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>
-          {label}
-        </T>
-      ) : null}
+    <Pressable onPress={onPress} style={{ marginBottom: Space[3] }}>
+      {label ? <FieldLabel>{label}</FieldLabel> : null}
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
+          gap: Space[2],
+          minHeight: Control,
           backgroundColor: active ? t.accentSoft : t.surface,
-          borderRadius: 13,
-          paddingHorizontal: 14,
-          borderWidth: active || flagged ? 2 : 1.5,
-          borderColor: active ? t.accent : flagged ? t.caution : t.hairline,
+          borderRadius: Radius.field,
+          paddingHorizontal: Space[3],
+          borderWidth: active || flagged ? 2 : 1,
+          borderColor: active ? t.accentInk : flagged ? t.warnInk : t.lineStrong,
         }}
       >
-        <T num w={800} size={20} color={active ? t.accentPress : t.text} style={{ flex: 1, paddingVertical: 12 }}>
+        <T num w={600} size={FontSize.lead} style={{ flex: 1, paddingVertical: Space[2] }}>
           {value || '0'}
         </T>
         {unit ? (
-          <T w={700} size={13} color={t.text3}>
+          <T size={FontSize.small} color={active ? t.ink : t.muted}>
             {unit}
           </T>
         ) : null}
-        {flagged ? <Icon name="edit" size={16} color={t.caution} /> : null}
+        {flagged ? <Icon name="edit" size={16} color={t.warnInk} /> : null}
       </View>
     </Pressable>
   );

@@ -9,9 +9,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { BarcodeFormat, DecodeHintType } from '@zxing/library';
-import { useTheme } from '../theme';
+import { Media, Radius, useTheme } from '../theme';
 import { Icon } from './Icon';
-import { T } from './primitives';
+import { LinkButton, T } from './primitives';
 
 export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
   const t = useTheme();
@@ -80,21 +80,19 @@ export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
 
   if (error) {
     return (
-      <View style={{ padding: 16, borderRadius: 16, backgroundColor: t.surface2, gap: 12 }}>
-        <T w={700} size={15} color={t.text2} style={{ lineHeight: 21 }}>
+      <View style={{ padding: 16, borderRadius: Radius.field, backgroundColor: t.sunken, gap: 12 }}>
+        <T w={600} size={15} color={t.ink2} style={{ lineHeight: 21 }}>
           {error}
         </T>
-        <Pressable
+        <LinkButton
           onPress={() => {
             setError(null);
             setStarted(true);
           }}
-          hitSlop={8}
+          style={{ alignSelf: 'flex-start' }}
         >
-          <T w={800} size={14} color={t.accentPress}>
-            Try again
-          </T>
-        </Pressable>
+          Try again
+        </LinkButton>
       </View>
     );
   }
@@ -103,15 +101,15 @@ export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
     return (
       <Pressable
         onPress={() => setStarted(true)}
-        style={{ height: 280, borderRadius: 20, backgroundColor: t.surface2, borderWidth: 1.5, borderColor: t.hairline, alignItems: 'center', justifyContent: 'center', gap: 12 }}
+        style={{ height: 280, borderRadius: Radius.card, backgroundColor: t.sunken, borderWidth: 1, borderColor: t.lineStrong, alignItems: 'center', justifyContent: 'center', gap: 12 }}
       >
-        <View style={{ width: 64, height: 64, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="camera" size={30} stroke={2.2} color="#fff" />
+        <View style={{ width: 64, height: 64, borderRadius: Radius.full, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="camera" size={30} color={t.onAccent} />
         </View>
-        <T w={800} size={16} color={t.accentPress}>
+        <T w={700} size={15} color={t.accentInk}>
           Tap to start camera
         </T>
-        <T w={600} size={13} color={t.text3} style={{ textAlign: 'center', maxWidth: 240 }}>
+        <T w={400} size={13} color={t.muted} style={{ textAlign: 'center', maxWidth: 240 }}>
           We only turn the camera on when you’re ready to scan.
         </T>
       </Pressable>
@@ -119,7 +117,7 @@ export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
   }
 
   return (
-    <View style={{ height: 280, borderRadius: 20, overflow: 'hidden', backgroundColor: '#000' }}>
+    <View style={{ height: 280, borderRadius: Radius.card, overflow: 'hidden', backgroundColor: Media.bg }}>
       {React.createElement('video', {
         ref: videoRef,
         autoPlay: true,
@@ -129,7 +127,7 @@ export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
       } as any)}
       {!live ? (
         <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-          <T w={800} size={15} color="#fff">
+          <T w={700} size={15} color={Media.fg}>
             Starting camera…
           </T>
         </View>

@@ -4,13 +4,13 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../theme';
+import { Space, useTheme } from '../theme';
 
 export function Screen({
   children,
-  padH = 28,
-  padTop = 6,
-  padBottom = 40,
+  padH = Space[4],
+  padTop = Space[2],
+  padBottom = Space[7],
 }: {
   children: React.ReactNode;
   padH?: number;
@@ -20,7 +20,7 @@ export function Screen({
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
+    <View style={{ flex: 1, backgroundColor: t.page }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: padTop + insets.top, paddingBottom: padBottom, alignItems: 'center' }}

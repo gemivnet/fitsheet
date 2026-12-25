@@ -4,19 +4,19 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Chip, EmptyState, Icon, Screen, SectionLabel, SegmentedControl, Sheet, showToast, T, TextField } from '../components';
+import { Button, Card, Chip, EmptyState, Icon, Screen, SectionLabel, SegmentedControl, Sheet, showToast, T, TextField, LinkButton, Tag } from '../components';
 import { api, type WalkLog, type WalkPreset, type Workout } from '../lib/api';
 import { confirmAction } from '../lib/dialog';
 import { estWalkKcal, estWalkMinutes } from '../lib/activity';
 import { addDaysStr, isToday, prettyDate, todayStr } from '../lib/date';
 import { openUrl } from '../lib/url';
-import { useTheme } from '../theme';
+import { Radius, useTheme } from '../theme';
 
 export function ActivityScreen() {
   const [tab, setTab] = useState('Workouts');
   return (
     <Screen>
-      <T w={800} size={30} style={{ marginTop: 10, marginBottom: 16 }}>
+      <T w={700} size={24} style={{ marginTop: 10, marginBottom: 16 }}>
         Activity
       </T>
       <View style={{ marginBottom: 18 }}>
@@ -63,11 +63,11 @@ function Workouts() {
           <SectionLabel style={{ marginBottom: 8 }}>Catch up</SectionLabel>
           <Card pad={6}>
             {overdue.map((w, i) => (
-              <View key={w.id} style={{ padding: 12, borderBottomWidth: i === overdue.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
-                <T w={700} size={15} color={t.text2} numberOfLines={1}>
+              <View key={w.id} style={{ padding: 12, borderBottomWidth: i === overdue.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
+                <T w={600} size={15} color={t.ink2} numberOfLines={1}>
                   {w.title}
                 </T>
-                <T w={600} size={12} color={t.text3}>
+                <T w={400} size={13} color={t.muted}>
                   was {prettyDate(w.scheduled_date!)}
                 </T>
                 <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, rowGap: 8, marginTop: 10 }}>
@@ -82,11 +82,9 @@ function Workouts() {
                   <Button variant="success" icon="check" size="sm" onPress={() => complete.mutate(w.id)}>
                     Did it
                   </Button>
-                  <Pressable onPress={() => confirmAction('Skip this workout?', w.title, () => remove.mutate(w.id), { confirmText: 'Skip' })} hitSlop={8} style={{ marginLeft: 'auto' }}>
-                    <T w={800} size={13} color={t.text3}>
-                      Skip
-                    </T>
-                  </Pressable>
+                  <LinkButton tone="muted" onPress={() => confirmAction('Skip this workout?', w.title, () => remove.mutate(w.id), { confirmText: 'Skip' })} style={{ marginLeft: 'auto' }}>
+                    Skip
+                  </LinkButton>
                 </View>
               </View>
             ))}
@@ -132,22 +130,19 @@ function WorkoutCard({ w, onComplete, onRemove, onEdit }: { w: Workout; onComple
       <Pressable onPress={onEdit} onLongPress={() => confirmAction('Remove workout?', w.title, onRemove, { confirmText: 'Remove', destructive: true })} delayLongPress={300}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1, paddingRight: 10 }}>
-            <T w={800} size={17} numberOfLines={2}>
+            <T w={700} size={15} numberOfLines={2}>
               {w.title}
             </T>
-            <T w={700} size={13} color={t.text3} style={{ marginTop: 2 }}>
+            <T w={600} size={13} color={t.muted} style={{ marginTop: 2 }}>
               {w.scheduled_date ? prettyDate(w.scheduled_date) : 'Logged'}
               {w.planned_minutes ? ` · ${w.planned_minutes} min` : ''}
               {w.kind === 'adhoc' ? ' · manual' : ''}
             </T>
           </View>
           {done ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: t.successSoft, paddingVertical: 6, paddingHorizontal: 11, borderRadius: 999 }}>
-              <Icon name="check" size={15} stroke={2.6} color={t.success} />
-              <T w={800} size={13} color={t.success}>
-                Done
-              </T>
-            </View>
+            <Tag tone="good" icon="check">
+              Done
+            </Tag>
           ) : null}
         </View>
       </Pressable>
@@ -270,31 +265,28 @@ function Walks() {
             <Pressable
               key={p.id}
               onPress={() => quick.mutate(p)}
-              style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 16, backgroundColor: t.surface }, t.shadowSm]}
+              style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: Radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }, t.shadowCard]}
             >
-              <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: t.accentSofter, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="walk" size={24} color={t.accentPress} />
+              <View style={{ width: 44, height: 44, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="walk" size={24} color={t.ink2} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <T w={800} size={16} numberOfLines={1} style={{ flexShrink: 1 }}>
+                <T w={700} size={15} numberOfLines={1} style={{ flexShrink: 1 }}>
                   {p.label}
                 </T>
-                <T num w={700} size={13} color={t.text3} numberOfLines={1}>
+                <T num w={600} size={13} color={t.muted} numberOfLines={1}>
                   {[miles != null ? `${miles} mi` : null, minutes != null ? `~${minutes} min` : null, kcal > 0 ? `~${kcal} kcal` : null].filter(Boolean).join(' · ') || 'tap to log'}
                 </T>
               </View>
-              <View style={{ width: 36, height: 36, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="plus" size={20} stroke={2.8} color="#fff" />
+              <View style={{ width: 36, height: 36, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="plus" size={20} color={t.ink} />
               </View>
             </Pressable>
           );
         })}
-        <Pressable onPress={() => setManual(true)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12 }}>
-          <Icon name="plus" size={16} stroke={2.6} color={t.accentPress} />
-          <T w={800} size={14} color={t.accentPress}>
-            Log a different walk
-          </T>
-        </Pressable>
+        <LinkButton icon="plus" onPress={() => setManual(true)} style={{ alignSelf: 'center' }}>
+          Log a different walk
+        </LinkButton>
       </View>
 
       <SectionLabel style={{ marginBottom: 10 }}>Recent</SectionLabel>
@@ -306,10 +298,10 @@ function Walks() {
           return (
             <View key={date} style={{ marginBottom: 14 }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6, marginLeft: 2 }}>
-                <T w={800} size={14}>
+                <T w={700} size={13}>
                   {isToday(date) ? 'Today' : prettyDate(date)}
                 </T>
-                <T num w={700} size={12} color={t.text3}>
+                <T num w={600} size={13} color={t.muted}>
                   {[totMi > 0 ? `${Math.round(totMi * 10) / 10} mi` : null, totMin > 0 ? `${totMin} min` : null, totKcal > 0 ? `~${totKcal} kcal` : null].filter(Boolean).join(' · ')}
                 </T>
               </View>
@@ -321,16 +313,16 @@ function Walks() {
                       key={w.id}
                       onLongPress={() => confirmAction('Remove this walk?', `${w.label ?? 'Walk'} · ${prettyDate(w.walk_date)}`, () => removeWalk.mutate(w.id), { confirmText: 'Remove', destructive: true })}
                       delayLongPress={300}
-                      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 12, borderBottomWidth: i === walks.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}
+                      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 12, borderBottomWidth: i === walks.length - 1 ? 0 : 1, borderBottomColor: t.line }}
                     >
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
-                        <Icon name="walk" size={18} color={t.text3} />
-                        <T w={700} size={15} numberOfLines={1} style={{ flex: 1 }}>
+                        <Icon name="walk" size={18} color={t.muted} />
+                        <T w={600} size={15} numberOfLines={2} style={{ flex: 1 }}>
                           {w.label ?? 'Walk'}
                           {w.distance ? ` · ${w.distance} mi` : ''}
                         </T>
                       </View>
-                      <T num w={700} size={13} color={t.text2}>
+                      <T num w={600} size={13} color={t.ink2}>
                         {[w.minutes ? `${w.minutes} min` : null, kcal > 0 ? `~${kcal} kcal` : null].filter(Boolean).join(' · ')}
                       </T>
                     </Pressable>
@@ -341,12 +333,12 @@ function Walks() {
           );
         })
       ) : (
-        <T w={600} size={14} color={t.text3}>
+        <T w={400} size={13} color={t.muted}>
           No walks logged yet — tap a preset above.
         </T>
       )}
       {days.length ? (
-        <T w={600} size={12} color={t.text3} style={{ textAlign: 'center', marginTop: 4 }}>
+        <T w={400} size={13} color={t.muted} style={{ textAlign: 'center', marginTop: 4 }}>
           Calories are an estimate from distance and your weight. Long-press a walk to remove it.
         </T>
       ) : null}
@@ -386,7 +378,7 @@ function ManualWalk({ visible, weightLb, onClose, onSaved }: { visible: boolean;
         </View>
       </View>
       {mi > 0 || Number(minutes) > 0 ? (
-        <T w={700} size={13} color={t.text2} style={{ marginTop: -4, marginBottom: 12 }}>
+        <T w={600} size={13} color={t.ink2} style={{ marginTop: -4, marginBottom: 12 }}>
           ≈ {min} min{kcal > 0 ? ` · ~${kcal} kcal burned` : ''}
         </T>
       ) : null}

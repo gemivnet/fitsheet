@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Chip, EmptyState, Screen, ScreenHeader, SectionLabel, Sheet, showToast, T, TextField, WeightChart } from '../components';
+import { Button, Card, EmptyState, Screen, ScreenHeader, SectionLabel, Sheet, showToast, T, TextField, WeightChart, Tag } from '../components';
 import { api, type CycleEntry } from '../lib/api';
 import { addDaysStr, prettyDate, todayStr } from '../lib/date';
 import { confirmAction } from '../lib/dialog';
@@ -19,11 +19,11 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <View style={{ flex: 1, minWidth: 130 }}>
       <SectionLabel>{label}</SectionLabel>
-      <T w={800} size={17} style={{ marginTop: 4 }}>
+      <T w={700} size={15} style={{ marginTop: 4 }}>
         {value}
       </T>
       {hint ? (
-        <T w={700} size={12} color={t.text3}>
+        <T w={600} size={13} color={t.muted}>
           {hint}
         </T>
       ) : null}
@@ -69,7 +69,7 @@ export function CycleScreen() {
         {!s || s.reason ? (
           <>
             <SectionLabel>Predictions</SectionLabel>
-            <T w={700} size={15} style={{ marginTop: 8, lineHeight: 22 }}>
+            <T w={600} size={15} style={{ marginTop: 8, lineHeight: 22 }}>
               Log a few periods (or import your history) and predictions will appear here — next expected start, average cycle, the works.
             </T>
           </>
@@ -79,18 +79,16 @@ export function CycleScreen() {
               <SectionLabel>Predictions</SectionLabel>
               {s.confidence ? (
                 <View style={{ marginLeft: 'auto' }}>
-                  <Chip soft={t.accentSofter} color={t.accentPress}>
-                    {s.confidence} confidence
-                  </Chip>
+                  <Tag>{s.confidence} confidence</Tag>
                 </View>
               ) : null}
             </View>
             {s.open_entry ? (
-              <T w={800} size={17} style={{ marginBottom: 12 }}>
+              <T w={700} size={15} style={{ marginBottom: 12 }}>
                 Period in progress — started {prettyDate(s.open_entry.start_date)}
               </T>
             ) : s.predicted_start ? (
-              <T w={800} size={17} style={{ marginBottom: 12 }}>
+              <T w={700} size={15} style={{ marginBottom: 12 }}>
                 {s.is_late
                   ? `Expected ${prettyDate(s.predicted_start)} — running a little late`
                   : daysBetween(today, s.predicted_start) >= 0
@@ -135,25 +133,21 @@ export function CycleScreen() {
                   confirmAction('Delete this period?', prettyDate(e.start_date), () => remove.mutate(e.id), { confirmText: 'Delete', destructive: true })
                 }
                 delayLongPress={300}
-                style={{ padding: 14, borderBottomWidth: i === entries.data.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}
+                style={{ padding: 14, borderBottomWidth: i === entries.data.length - 1 ? 0 : 1, borderBottomColor: t.line }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <T w={800} size={15}>
+                  <T w={700} size={15}>
                     {prettyDate(e.start_date)}
                     {e.end_date ? ` – ${prettyDate(e.end_date)}` : ''}
                   </T>
                   {e.end_date == null ? (
-                    <Chip soft={t.accentSofter} color={t.accentPress}>
-                      in progress
-                    </Chip>
+                    <Tag>in progress</Tag>
                   ) : null}
                   {e.estimated ? (
-                    <Chip soft={t.cautionSoft} color={t.caution}>
-                      estimated
-                    </Chip>
+                    <Tag tone="warn">estimated</Tag>
                   ) : null}
                 </View>
-                <T w={700} size={12} color={t.text3} style={{ marginTop: 3 }}>
+                <T w={600} size={13} color={t.muted} style={{ marginTop: 3 }}>
                   {e.end_date ? `${daysBetween(e.start_date, e.end_date) + 1} days` : `day ${daysBetween(e.start_date, today) + 1}`}
                   {gap != null ? ` · ${gap} days since last` : ''}
                 </T>
@@ -226,7 +220,7 @@ function EntrySheet({ entry, open, onClose, onSaved }: { entry: CycleEntry | nul
       <TextField label="Ended (blank = still going)" value={end} onChangeText={setEnd} placeholder="" />
       {stepper(end || start, setEnd)}
       {err ? (
-        <T w={700} size={13} color={t.caution} style={{ marginBottom: 10 }}>
+        <T w={400} size={13} color={t.badInk} style={{ marginBottom: 10 }}>
           {err}
         </T>
       ) : null}

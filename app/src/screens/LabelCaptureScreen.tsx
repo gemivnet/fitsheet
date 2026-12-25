@@ -3,15 +3,15 @@
 // Numbers are entered with the shared on-screen numpad (tap a box, type — first key replaces).
 
 import React, { useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
-import { applyNumberKey, Button, Card, Icon, NumberField, NumberPad, Screen, SectionLabel, T, TextField } from '../components';
+import { applyNumberKey, Button, Card, Icon, NumberField, NumberPad, Screen, SectionLabel, T, TextField, LinkButton } from '../components';
 import { api } from '../lib/api';
 import { per100g } from '../lib/portion';
 import { appendImage } from '../lib/upload';
-import { useTheme } from '../theme';
+import { FontSize, Radius, useTheme } from '../theme';
 import type { FoodStackParams } from '../navigation/types';
 
 type Props = NativeStackScreenProps<FoodStackParams, 'LabelCapture'>;
@@ -106,26 +106,24 @@ export function LabelCaptureScreen({ navigation, route }: Props) {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 16 }}>
-        <T w={800} size={26}>
+        <T w={700} size={24}>
           {phase === 'form' ? 'Check the details' : 'Custom food'}
         </T>
-        <Pressable onPress={() => navigation.goBack()}>
-          <T w={800} size={16} color={t.accentPress}>
-            Cancel
-          </T>
-        </Pressable>
+        <LinkButton size={FontSize.body} onPress={() => navigation.goBack()}>
+          Cancel
+        </LinkButton>
       </View>
 
       {phase === 'capture' ? (
         <Card>
           <View style={{ alignItems: 'center', paddingVertical: 10 }}>
-            <View style={{ width: 72, height: 72, borderRadius: 999, backgroundColor: t.accentSofter, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
-              <Icon name="camera" size={32} color={t.accentPress} />
+            <View style={{ width: 72, height: 72, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+              <Icon name="camera" size={32} color={t.ink2} />
             </View>
-            <T w={800} size={18} style={{ marginBottom: 6 }}>
+            <T w={700} size={18} style={{ marginBottom: 6 }}>
               Snap the nutrition label
             </T>
-            <T w={600} size={15} color={t.text2} style={{ textAlign: 'center', maxWidth: 280, lineHeight: 22, marginBottom: 18 }}>
+            <T w={400} size={15} color={t.ink2} style={{ textAlign: 'center', maxWidth: 280, lineHeight: 22, marginBottom: 18 }}>
               We&rsquo;ll read the calories and macros for you. You can fix anything before saving.
             </T>
             <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -136,18 +134,16 @@ export function LabelCaptureScreen({ navigation, route }: Props) {
                 Choose photo
               </Button>
             </View>
-            <Pressable onPress={() => setPhase('form')} style={{ marginTop: 16 }}>
-              <T w={800} size={14} color={t.text3}>
-                Enter manually instead
-              </T>
-            </Pressable>
+            <LinkButton tone="muted" onPress={() => setPhase('form')} style={{ marginTop: 8 }}>
+              Enter manually instead
+            </LinkButton>
           </View>
         </Card>
       ) : null}
 
       {phase === 'busy' ? (
         <Card>
-          <T w={700} size={16} style={{ textAlign: 'center', paddingVertical: 24 }} color={t.text2}>
+          <T w={600} size={15} style={{ textAlign: 'center', paddingVertical: 24 }} color={t.ink2}>
             Reading your label…
           </T>
         </Card>
@@ -156,11 +152,9 @@ export function LabelCaptureScreen({ navigation, route }: Props) {
       {phase === 'form' ? (
         <View>
           {aiNote ? (
-            <View style={{ flexDirection: 'row', gap: 12, padding: 16, borderRadius: 16, backgroundColor: t.accentSofter, marginBottom: 16, alignItems: 'flex-start' }}>
-              <View style={{ width: 30, height: 30, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="star" size={17} color="#fff" fill="#fff" />
-              </View>
-              <T w={700} size={14} style={{ flex: 1, lineHeight: 20 }}>
+            <View style={{ flexDirection: 'row', gap: 12, padding: 16, borderRadius: Radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.sunken, marginBottom: 16, alignItems: 'flex-start' }}>
+              <Icon name="info" size={20} color={t.ink2} />
+              <T size={13} style={{ flex: 1, lineHeight: 20 }}>
                 {aiNote}
               </T>
             </View>
@@ -188,7 +182,7 @@ export function LabelCaptureScreen({ navigation, route }: Props) {
 
           <View style={{ marginTop: 4, marginBottom: 16 }}>
             {active ? null : (
-              <T w={700} size={13} color={t.text3} style={{ textAlign: 'center', marginBottom: 8 }}>
+              <T w={600} size={13} color={t.muted} style={{ textAlign: 'center', marginBottom: 8 }}>
                 Tap a box above, then type.
               </T>
             )}

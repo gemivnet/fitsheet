@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { AnimatePresence, MotiView } from 'moti';
 import { Icon } from './Icon';
 import { T } from './primitives';
-import { useTheme } from '../theme';
+import { Control, Radius, Space, useTheme } from '../theme';
 import { transition } from '../lib/moti';
 
 export interface ToastOptions {
@@ -52,22 +52,24 @@ export function ToastHost() {
             animate={{ opacity: 1, scale: 1, translateY: 0 }}
             exit={{ opacity: 0, scale: 0.9, translateY: 8 }}
             transition={transition({ type: 'spring', damping: 16, stiffness: 220, mass: 0.7 })}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              paddingVertical: 12,
-              paddingLeft: 16,
-              paddingRight: toast.actionLabel ? 8 : 18,
-              marginHorizontal: 16,
-              borderRadius: 999,
-              backgroundColor: t.text,
-            }}
+            style={[
+              {
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: Space[3],
+                minHeight: Control,
+                paddingVertical: Space[1],
+                paddingLeft: Space[4],
+                paddingRight: toast.actionLabel ? Space[1] : Space[4],
+                marginHorizontal: Space[3],
+                borderRadius: Radius.field,
+                backgroundColor: t.ink,
+              },
+              t.shadowFloat,
+            ]}
           >
-            <View style={{ width: 22, height: 22, borderRadius: 999, backgroundColor: error ? t.caution : t.success, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={error ? 'flame' : 'check'} size={14} stroke={3} color="#fff" />
-            </View>
-            <T w={800} size={15} color={t.bg} numberOfLines={2} style={{ flexShrink: 1 }}>
+            <Icon name={error ? 'info' : 'check'} size={18} color={t.page} />
+            <T w={600} color={t.page} numberOfLines={2} style={{ flexShrink: 1 }}>
               {toast.text}
             </T>
             {toast.actionLabel ? (
@@ -76,10 +78,10 @@ export function ToastHost() {
                   toast.onAction?.();
                   setToast(null);
                 }}
-                hitSlop={8}
-                style={{ paddingVertical: 6, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.16)' }}
+                accessibilityRole="button"
+                style={{ minHeight: Control, justifyContent: 'center', paddingHorizontal: Space[3], borderRadius: Radius.full, borderWidth: 1, borderColor: t.page }}
               >
-                <T w={800} size={14} color="#fff">
+                <T w={600} color={t.page}>
                   {toast.actionLabel}
                 </T>
               </Pressable>

@@ -1,10 +1,10 @@
 // SettingsScreen.tsx — goals (manual calorie goal!), units, weigh-in reminder, and demo/reset.
 
 import React, { useEffect, useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, CalorieCalculator, Card, Screen, ScreenHeader, SectionLabel, SegmentedControl, showToast, T, TextField } from '../components';
+import { Button, CalorieCalculator, Card, Screen, ScreenHeader, SectionLabel, SegmentedControl, showToast, T, TextField, Chip, LinkButton, Toggle } from '../components';
 import { api, type Settings } from '../lib/api';
 import { nudgesEnabled, setNudgesEnabled } from '../lib/nudges';
 import { confirmAction, notify } from '../lib/dialog';
@@ -25,19 +25,17 @@ function SupplementsManager() {
   return (
     <Card style={{ marginTop: 24 }}>
       <SectionLabel style={{ marginBottom: 8 }}>Vitamins &amp; medications</SectionLabel>
-      <T w={600} size={13} color={t.text3} style={{ marginBottom: 12 }}>
+      <T w={400} size={13} color={t.muted} style={{ marginBottom: 12 }}>
         These show on Home as a daily check.
       </T>
       {list.data?.map((s) => (
-        <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.hairline }}>
-          <T w={700} size={15} style={{ flex: 1 }} numberOfLines={1}>
+        <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 2, borderBottomWidth: 1, borderBottomColor: t.line }}>
+          <T w={600} size={15} style={{ flex: 1 }} numberOfLines={1}>
             {s.name}
           </T>
-          <Pressable onPress={() => remove.mutate(s.id)} hitSlop={8}>
-            <T w={800} size={14} color={t.caution}>
-              Remove
-            </T>
-          </Pressable>
+          <LinkButton tone="bad" onPress={() => remove.mutate(s.id)}>
+            Remove
+          </LinkButton>
         </View>
       ))}
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end', marginTop: 12 }}>
@@ -129,11 +127,9 @@ export function SettingsScreen() {
         <SectionLabel style={{ marginBottom: 14 }}>Goals</SectionLabel>
         <TextField label="Your name" value={name} onChangeText={setName} placeholder="What should we call you?" />
         <TextField label="Daily calorie goal" value={goal} onChangeText={setGoal} keyboardType="numeric" suffix="kcal" />
-        <Pressable onPress={() => setCalcOpen(true)} hitSlop={8} style={{ alignSelf: 'flex-end', marginTop: -6, marginBottom: 10 }}>
-          <T w={800} size={13} color={t.accentPress}>
-            Calculate it for me
-          </T>
-        </Pressable>
+        <LinkButton onPress={() => setCalcOpen(true)} style={{ alignSelf: 'flex-end', marginTop: -8, marginBottom: 4 }}>
+          Calculate it for me
+        </LinkButton>
         <SectionLabel style={{ marginBottom: 6 }}>Units</SectionLabel>
         <View style={{ marginBottom: 14 }}>
           <SegmentedControl options={['lb', 'kg']} value={units} onChange={(o) => setUnits(o as Units)} />
@@ -148,14 +144,14 @@ export function SettingsScreen() {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
           <View style={{ flex: 1, paddingRight: 12 }}>
-            <T w={700} size={15} color={t.text2}>
+            <T w={600} size={15} color={t.ink2}>
               Roll over calories (weekly bank)
             </T>
-            <T w={600} size={12} color={t.text3} style={{ lineHeight: 17 }}>
+            <T w={400} size={13} color={t.muted} style={{ lineHeight: 17 }}>
               Eat under your goal and the spare calories roll into the rest of the week (up to ±800 a day); going over trims the next days a little. Tap Snooze on the ring to pause it for a day.
             </T>
           </View>
-          <Switch value={banking} onValueChange={setBanking} trackColor={{ true: t.accent }} />
+          <Toggle value={banking} onValueChange={setBanking} />
         </View>
       </Card>
 
@@ -164,34 +160,28 @@ export function SettingsScreen() {
         <SectionLabel style={{ marginBottom: 8 }}>Weigh-in day</SectionLabel>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
           {DAYS.map((d, i) => (
-            <Pressable
-              key={d}
-              onPress={() => setWeekday(i)}
-              style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, backgroundColor: weekday === i ? t.accent : t.surface2, borderWidth: weekday === i ? 0 : 1, borderColor: t.hairline }}
-            >
-              <T w={800} size={13} color={weekday === i ? '#fff' : t.text2}>
-                {d}
-              </T>
-            </Pressable>
+            <Chip key={d} active={weekday === i} onPress={() => setWeekday(i)}>
+              {d}
+            </Chip>
           ))}
         </View>
         <TextField label="Weigh-in hour (0–23)" value={hour} onChangeText={setHour} keyboardType="numeric" />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
-          <T w={700} size={15} color={t.text2}>
+          <T w={600} size={15} color={t.ink2}>
             Day-before workout reminders
           </T>
-          <Switch value={workoutReminders} onValueChange={setWorkoutReminders} trackColor={{ true: t.accent }} />
+          <Toggle value={workoutReminders} onValueChange={setWorkoutReminders} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
           <View style={{ flex: 1, paddingRight: 12 }}>
-            <T w={700} size={15} color={t.text2}>
+            <T w={600} size={15} color={t.ink2}>
               Period tracking
             </T>
-            <T w={600} size={12} color={t.text3} style={{ lineHeight: 17 }}>
+            <T w={400} size={13} color={t.muted} style={{ lineHeight: 17 }}>
               Adds a Cycle page under More and a gentle Home check-in around when your period is expected.
             </T>
           </View>
-          <Switch value={cycleTracking} onValueChange={setCycleTracking} trackColor={{ true: t.accent }} />
+          <Toggle value={cycleTracking} onValueChange={setCycleTracking} />
         </View>
       </Card>
 
@@ -199,20 +189,19 @@ export function SettingsScreen() {
         <SectionLabel style={{ marginBottom: 14 }}>Marmalade</SectionLabel>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1, paddingRight: 12 }}>
-            <T w={700} size={15} color={t.text2}>
+            <T w={600} size={15} color={t.ink2}>
               Gentle nudges
             </T>
-            <T w={600} size={12} color={t.text3} style={{ lineHeight: 17 }}>
+            <T w={400} size={13} color={t.muted} style={{ lineHeight: 17 }}>
               Let Marmalade pop in with the occasional helpful note — meal-time, weigh-in day, calories left. Off means she only speaks up for real check-ins.
             </T>
           </View>
-          <Switch
+          <Toggle
             value={nudges}
             onValueChange={(v) => {
               setNudges(v);
               setNudgesEnabled(v); // takes effect right away, no Save needed
             }}
-            trackColor={{ true: t.accent }}
           />
         </View>
       </Card>

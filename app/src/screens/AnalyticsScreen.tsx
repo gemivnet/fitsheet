@@ -1,10 +1,10 @@
 // AnalyticsScreen.tsx — the "nerdy" tab: smoothed trend, empirical TDEE, rate, goal ETA, adherence.
 
 import React, { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CatSprite, Icon, InfoDot, type InfoTopic, ProgressBar, Screen, ScreenHeader, SectionLabel, T, WeightChart, type WeightPoint } from '../components';
+import { Card, CatSprite, Icon, InfoDot, type InfoTopic, ProgressBar, Screen, ScreenHeader, SectionLabel, T, WeightChart, type WeightPoint, LinkButton } from '../components';
 import { api } from '../lib/api';
 import { prettyDate, todayStr } from '../lib/date';
 import { fmtWeight } from '../lib/units';
@@ -31,34 +31,32 @@ export function AnalyticsScreen() {
       <ScreenHeader title="Analytics" onBack={() => nav.goBack()} />
 
       {!d ? (
-        <T w={700} color={t.text3} style={{ padding: 8, lineHeight: 21 }}>
+        <T w={600} color={t.muted} style={{ padding: 8, lineHeight: 21 }}>
           {a.isLoading ? 'Crunching…' : 'Nothing to crunch yet — log meals for a few days and weigh in once, and this tab comes alive.'}
         </T>
       ) : (
         <>
-          <Card pad={18} style={{ marginBottom: 16, backgroundColor: t.accentSofter }}>
+          <Card pad={18} style={{ marginBottom: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <CatSprite size={30} />
-              <T w={800} size={16}>
+              <T w={700} size={15}>
                 What does this mean?
               </T>
             </View>
             {!explain ? (
-              <Pressable onPress={() => setExplain(true)}>
-                <T w={700} size={14} color={t.accentPress}>
-                  Have Marmalade read your numbers in plain English →
-                </T>
-              </Pressable>
+              <LinkButton onPress={() => setExplain(true)} style={{ alignSelf: 'flex-start' }}>
+                Have Marmalade read your numbers in plain English →
+              </LinkButton>
             ) : note.isLoading ? (
-              <T w={600} size={14} color={t.text2}>
+              <T w={400} size={13} color={t.ink2}>
                 Reading your numbers…
               </T>
             ) : note.data?.note ? (
-              <T w={600} size={14} color={t.text2} style={{ lineHeight: 21 }}>
+              <T w={400} size={13} color={t.ink2} style={{ lineHeight: 21 }}>
                 {note.data.note}
               </T>
             ) : (
-              <T w={600} size={14} color={t.text3} style={{ lineHeight: 21 }}>
+              <T w={400} size={13} color={t.muted} style={{ lineHeight: 21 }}>
                 Not enough yet — keep logging and weighing in, and I’ll have more to say. 🐾
               </T>
             )}
@@ -68,24 +66,27 @@ export function AnalyticsScreen() {
             <Card pad={20} style={{ marginBottom: 16 }}>
               <SectionLabel style={{ marginBottom: 6 }}>Trend weight</SectionLabel>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
-                <T num w={800} size={32}>
+                <T num w={700} size={32}>
                   {d.weight.current_trend != null ? fmtWeight(d.weight.current_trend, units) : '—'}
                 </T>
-                <T w={800} size={14} color={t.text2}>
+                <T w={700} size={13} color={t.ink2}>
                   {units}
                 </T>
                 {d.weight.lbs_per_week != null ? (
-                  <T w={800} size={14} color={d.weight.lbs_per_week < 0 ? t.success : t.text3} style={{ marginLeft: 'auto' }}>
-                    {d.weight.lbs_per_week > 0 ? '+' : ''}
-                    {fmtWeight(d.weight.lbs_per_week, units)} {units}/wk
-                  </T>
+                  <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    {d.weight.lbs_per_week < 0 ? <Icon name="check" size={14} color={t.goodInk} /> : null}
+                    <T w={700} size={13} color={d.weight.lbs_per_week < 0 ? t.goodInk : t.muted}>
+                      {d.weight.lbs_per_week > 0 ? '+' : ''}
+                      {fmtWeight(d.weight.lbs_per_week, units)} {units}/wk
+                    </T>
+                  </View>
                 ) : null}
               </View>
               <WeightChart data={pts} goal={d.goal.target ?? undefined} height={190} fmtY={(lb) => fmtWeight(lb, units, 0)} />
             </Card>
           ) : (
             <Card style={{ marginBottom: 16 }}>
-              <T w={700} color={t.text3} style={{ padding: 6 }}>
+              <T w={600} color={t.muted} style={{ padding: 6 }}>
                 Log a couple weeks of weights and meals and this tab comes alive.
               </T>
             </Card>
@@ -123,17 +124,17 @@ export function AnalyticsScreen() {
                 <InfoDot topic="eta" />
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
-                <Icon name="trend" size={18} color={t.accent} />
-                <T w={800} size={20}>
+                <Icon name="trend" size={18} color={t.accentInk} />
+                <T w={700} size={18}>
                   ~{prettyDate(d.goal.eta_date)}
                 </T>
                 {d.goal.eta_weeks != null ? (
-                  <T w={700} size={14} color={t.text3}>
+                  <T w={600} size={13} color={t.muted}>
                     in {d.goal.eta_weeks} wks
                   </T>
                 ) : null}
               </View>
-              <T w={600} size={12} color={t.text3} style={{ marginBottom: 10, lineHeight: 17 }}>
+              <T w={400} size={13} color={t.muted} style={{ marginBottom: 10, lineHeight: 17 }}>
                 {etaRange(d.goal)} if your current pace holds{d.goal.eta_confidence === 'low' ? ' — still settling, check back in a week or two' : ''}.
               </T>
               {d.goal.pct != null ? <ProgressBar value={d.goal.pct} max={100} height={10} /> : null}
@@ -189,10 +190,10 @@ function Metric({ label, value, sub, topic }: { label: string; value: string; su
         <SectionLabel>{label}</SectionLabel>
         {topic ? <InfoDot topic={topic} /> : null}
       </View>
-      <T num w={800} size={28}>
+      <T num w={700} size={28}>
         {value}
       </T>
-      <T w={700} size={12} color={t.text3} style={{ marginTop: 2 }}>
+      <T w={600} size={13} color={t.muted} style={{ marginTop: 2 }}>
         {sub}
       </T>
     </Card>
@@ -201,18 +202,21 @@ function Metric({ label, value, sub, topic }: { label: string; value: string; su
 
 function Row({ label, value, tone, last, topic }: { label: string; value: string; tone?: 'good' | 'warn'; last?: boolean; topic?: InfoTopic }) {
   const t = useTheme();
-  const color = tone === 'good' ? t.success : tone === 'warn' ? t.caution : t.text;
+  const color = tone === 'good' ? t.goodInk : tone === 'warn' ? t.warnInk : t.ink;
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 11, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.hairline }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 11, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <T w={700} size={15} color={t.text2}>
+        <T w={600} size={15} color={t.ink2}>
           {label}
         </T>
         {topic ? <InfoDot topic={topic} /> : null}
       </View>
-      <T num w={800} size={16} color={color}>
-        {value}
-      </T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        {tone ? <Icon name={tone === 'good' ? 'check' : 'info'} size={14} color={color} /> : null}
+        <T num w={700} size={15} color={color}>
+          {value}
+        </T>
+      </View>
     </View>
   );
 }

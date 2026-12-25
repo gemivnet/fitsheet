@@ -7,7 +7,7 @@ import { Pressable } from 'react-native';
 import { Icon } from './Icon';
 import { Sheet } from './forms';
 import { T } from './primitives';
-import { useTheme } from '../theme';
+import { Control, useTheme } from '../theme';
 
 export type InfoTopic = 'maintenance' | 'rate' | 'eta' | 'bank' | 'deficit' | 'streak';
 
@@ -44,11 +44,15 @@ export function InfoDot({ topic }: { topic: InfoTopic }) {
   const e = EXPLAINERS[topic];
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} hitSlop={10} style={{ marginLeft: 5 }}>
-        <Icon name="info" size={15} stroke={2} color={t.text3} />
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityLabel={e.title}
+        style={{ width: Control, height: Control, margin: -12, marginLeft: -8, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Icon name="info" size={16} color={t.muted} />
       </Pressable>
       <Sheet visible={open} onClose={() => setOpen(false)} title={e.title}>
-        <T w={600} size={15} color={t.text2} style={{ lineHeight: 23, marginBottom: 8 }}>
+        <T color={t.ink2} style={{ lineHeight: 23, marginBottom: 8 }}>
           {e.body}
         </T>
       </Sheet>
