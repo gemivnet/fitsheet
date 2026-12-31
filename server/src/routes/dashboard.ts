@@ -23,7 +23,7 @@ export function dashboardRouter(db: DB): Router {
     res.json({
       settings: s,
       today: daySummary(db, today),
-      weight: { current_trend: a.weight.current_trend, lbs_per_week: a.weight.lbs_per_week, label: a.weight.label, goal: a.goal },
+      weight: { current_trend: a.weight.current_trend, lbs_per_week: a.weight.lbs_per_week, label: a.weight.label, goal: { ...a.goal, current_trend: a.weight.current_trend } },
       workout: workout ?? null,
       milestone: milestone ?? null,
       cycle: cs

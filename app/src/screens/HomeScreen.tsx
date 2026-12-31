@@ -235,7 +235,7 @@ export function HomeScreen() {
           {goal.current_trend != null ? (
           <Card pad={20} style={d.workout ? { flex: 1 } : null}>
             <SectionLabel style={{ marginBottom: 14 }}>Weight goal</SectionLabel>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 4 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6, marginBottom: 4 }}>
                   <T num w={700} size={32}>
                     {fmtWeight(goal.current_trend, s.units)}
                   </T>
@@ -243,7 +243,7 @@ export function HomeScreen() {
                     {s.units}
                   </T>
                   {goal.lost != null && goal.lost > 0 ? (
-                    <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                       <Icon name="trend" size={15} color={t.goodInk} />
                       <T w={700} size={13} color={t.goodInk}>
                         −{fmtWeight(goal.lost, s.units)}

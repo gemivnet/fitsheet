@@ -237,3 +237,11 @@ test('PATCH grams recomputes from stored per-100 g, not rounded kcal (H-2315)', 
   assert.equal(row.carb, 20);
   assert.equal(row.fat, 5);
 });
+
+test('the dashboard goal carries the current weight trend, so Home can show it', async () => {
+  const w = await post('/api/weight', { entry_date: todayStr(), weight_lb: 150 });
+  assert.ok(w.ok);
+  const d = (await (await fetch(`${base}/api/dashboard`)).json()) as { weight: { current_trend: number; goal: { current_trend: number } } };
+  assert.equal(d.weight.current_trend, 150);
+  assert.equal(d.weight.goal.current_trend, 150);
+});
