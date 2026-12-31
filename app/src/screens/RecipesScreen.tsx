@@ -58,7 +58,7 @@ export function RecipesScreen() {
                   )}
                   <Pressable
                     onPress={() => fav.mutate(r.id)}
-                    style={{ position: 'absolute', top: 6, right: 6, width: Control, height: Control, borderRadius: Radius.full, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}
+                    style={{ position: 'absolute', top: 6, right: 6, width: Control, height: Control, borderRadius: Radius.field, backgroundColor: t.raised, ...t.shadowControl, alignItems: 'center', justifyContent: 'center' }}
                   >
                     <Icon name="star" size={17} color={r.is_favorite ? t.accentInk : t.muted} fill={r.is_favorite ? t.accentInk : 'none'} />
                   </Pressable>
@@ -90,9 +90,7 @@ export function RecipesScreen() {
           ))}
         </View>
       ) : (
-        <Card>
-          <EmptyState icon="food" title="Save meal ideas" body="Add recipes with rough calories and a cook time to browse when you need inspiration." />
-        </Card>
+        <EmptyState icon="food" title="Save meal ideas" body="Add recipes with rough calories and a cook time to browse when you need inspiration." />
       )}
 
       <View style={{ marginTop: 16 }}>
@@ -362,8 +360,8 @@ function RecipeForm({ visible, initial, onClose, onSaved }: { visible: boolean; 
       <TextField label="Tags (comma separated)" value={tags} onChangeText={setTags} placeholder="low-cal, high-protein" />
       <TextField label="Ingredients / notes" value={ingredients} onChangeText={setIngredients} placeholder="What's in it…" multiline />
       {!editMode ? (
-        <Pressable onPress={pickPhoto} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.field, borderWidth: 1, borderColor: t.lineStrong, marginBottom: 16 }}>
-          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: 48, height: 48, borderRadius: 10 }} /> : <Icon name="camera" size={22} color={t.accentInk} />}
+        <Pressable onPress={pickPhoto} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.field, backgroundColor: t.raised, marginBottom: 16, ...t.shadowControl }}>
+          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: 48, height: 48, borderRadius: Radius.box }} /> : <Icon name="camera" size={22} color={t.accentInk} />}
           <T w={700} size={15} color={t.ink2}>
             {photoUri ? 'Photo added' : 'Add a photo (optional)'}
           </T>

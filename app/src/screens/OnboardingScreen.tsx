@@ -53,7 +53,7 @@ export function OnboardingScreen() {
   return (
     <Screen padTop={20}>
       <View style={{ alignItems: 'center', marginTop: 20, marginBottom: 18 }}>
-        <View style={{ width: 96, height: 96, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+        <View style={{ width: 96, height: 96, borderRadius: Radius.card, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
           <CatSprite size={62} />
         </View>
         <T w={700} size={24} style={{ textAlign: 'center' }}>

@@ -33,8 +33,6 @@ export function OfflineBanner() {
         justifyContent: 'center',
         gap: Space[2],
         backgroundColor: t.warnSoft,
-        borderBottomWidth: 1,
-        borderColor: t.warnInk,
       }}
     >
       <Icon name="info" size={16} color={t.warnInk} />

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatePresence, MotiView } from 'moti';
 import { Icon } from './Icon';
 import { T } from './primitives';
@@ -26,6 +27,7 @@ export function showToast(text: string, opts: ToastOptions = {}): void {
 
 export function ToastHost() {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
   const [toast, setToast] = useState<ToastData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -43,7 +45,7 @@ export function ToastHost() {
 
   const error = toast?.kind === 'error';
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 24, alignItems: 'center' }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 84 + insets.bottom, /* above the bottom bar */ alignItems: 'center' }}>
       <AnimatePresence>
         {toast ? (
           <MotiView
@@ -68,8 +70,8 @@ export function ToastHost() {
               t.shadowFloat,
             ]}
           >
-            <Icon name={error ? 'info' : 'check'} size={18} color={t.page} />
-            <T w={600} color={t.page} numberOfLines={2} style={{ flexShrink: 1 }}>
+            <Icon name={error ? 'info' : 'check'} size={18} color={t.surface} />
+            <T w={600} color={t.surface} numberOfLines={2} style={{ flexShrink: 1 }}>
               {toast.text}
             </T>
             {toast.actionLabel ? (
@@ -79,9 +81,9 @@ export function ToastHost() {
                   setToast(null);
                 }}
                 accessibilityRole="button"
-                style={{ minHeight: Control, justifyContent: 'center', paddingHorizontal: Space[3], borderRadius: Radius.full, borderWidth: 1, borderColor: t.page }}
+                style={{ minHeight: Control, justifyContent: 'center', paddingHorizontal: Space[3], borderRadius: Radius.field, borderWidth: 1, borderColor: t.surface }}
               >
-                <T w={600} color={t.page}>
+                <T w={600} color={t.surface}>
                   {toast.actionLabel}
                 </T>
               </Pressable>

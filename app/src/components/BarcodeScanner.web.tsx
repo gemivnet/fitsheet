@@ -103,7 +103,7 @@ export function BarcodeScanner({ onScan }: { onScan: (code: string) => void }) {
         onPress={() => setStarted(true)}
         style={{ height: 280, borderRadius: Radius.card, backgroundColor: t.sunken, borderWidth: 1, borderColor: t.lineStrong, alignItems: 'center', justifyContent: 'center', gap: 12 }}
       >
-        <View style={{ width: 64, height: 64, borderRadius: Radius.full, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 64, height: 64, borderRadius: Radius.card, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="camera" size={30} color={t.onAccent} />
         </View>
         <T w={700} size={15} color={t.accentInk}>

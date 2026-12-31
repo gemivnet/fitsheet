@@ -55,9 +55,7 @@ export function NotesScreen() {
           </Card>
         ))
       ) : (
-        <Card>
-          <EmptyState icon="edit" title="Your journal" body="Jot how you're feeling or anything you want to remember." />
-        </Card>
+        <EmptyState icon="edit" title="Your journal" body="Jot how you're feeling or anything you want to remember." />
       )}
 
       <View style={{ marginTop: 8 }}>

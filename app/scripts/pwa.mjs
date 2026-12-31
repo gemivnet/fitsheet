@@ -10,7 +10,14 @@ import { createRequire } from 'node:module';
 
 // colours come from the design system, the same file src/theme.ts reads
 const tokens = createRequire(import.meta.url)('stylesheet/tokens.json');
-const color = (name, theme) => tokens.color.tokens.find((c) => c.name === name).value[theme];
+const color = (name, mode) => tokens.color.tokens.find((c) => c.name === name).value[mode];
+// the ground: the page with 2.5 percent of the accent, as the stylesheet mixes it
+const ground = (mode) => {
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const page = rgb(color('page', mode));
+  const accent = rgb(color('accent-ink-coral', mode));
+  return `#${page.map((v, i) => Math.round(accent[i] * 0.025 + v * 0.975).toString(16).padStart(2, '0')).join('')}`;
+};
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 if (!existsSync(join(DIST, 'index.html'))) {
@@ -110,8 +117,8 @@ const manifest = {
   scope: '/',
   display: 'standalone',
   orientation: 'portrait',
-  background_color: color('page', 'soft-light'),
-  theme_color: color('accent-coral', 'soft-light'),
+  background_color: ground('light'),
+  theme_color: color('accent-coral', 'light'),
   icons: [
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
     { src: '/icon-180.png', sizes: '180x180', type: 'image/png' },
@@ -136,8 +143,8 @@ writeFileSync(join(DIST, 'sw.js'), sw);
 
 // ── inject head tags into index.html ─────────────────────────────────────────
 const head = `  <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="${color('page', 'soft-light')}" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="${color('page', 'soft-dark')}" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="${ground('light')}" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="${ground('dark')}" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -158,9 +165,10 @@ if (/<meta name="viewport"/i.test(html)) {
 if (!html.includes('manifest.webmanifest')) {
   html = html.replace('</head>', `${head}</head>`);
 }
-// Soft style, coral accent, on <html> in the served page so nothing flashes; the mode follows the device.
-if (!html.includes('data-theme=')) {
-  html = html.replace('<html', '<html data-theme="soft" data-accent="coral"');
+// Coral accent and touch density on <html> in the served page so nothing flashes; no data-theme,
+// so light and dark follow the device.
+if (!html.includes('data-accent=')) {
+  html = html.replace('<html', '<html data-accent="coral" data-density="touch"');
 }
 writeFileSync(htmlPath, html);
 console.log('[pwa] manifest + service worker + meta injected. PWA ready in dist/.');

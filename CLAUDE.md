@@ -32,6 +32,10 @@ fitsheet/
 
 - **app/src/screens/** — one file per screen (Home, Food, Weight, Activity, More → Notes/Recipes/Analytics/Settings).
 - **app/src/components/** — shared UI (buttons, cards, the calorie ring, the weight chart…). Colors/fonts live in **app/src/theme.ts**.
+  The look is [Stylesheet](https://github.com/gemivnet/stylesheet) 2.0 (coral, touch size): `theme.ts` reads the
+  package's `tokens.json`, so don't hand-write colors, corners or shadows. 48px controls with 8px corners, 10px
+  cards with no outline, no pill shapes except the switch. A screen with one main figure puts it on the `Hero`
+  card (never two on a screen); don't box a single button, number or empty line.
 - **app/src/lib/api.ts** — the ONE place the app talks to the server. Add new endpoints here.
 - **server/src/routes/** — one file per thing (foods, weight, workouts…). 
 - **server/src/db/migrations/** — the database shape, as numbered `.sql` files.

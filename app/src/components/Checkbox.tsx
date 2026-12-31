@@ -25,7 +25,7 @@ export function Checkbox({ checked, onToggle, size = 22 }: { checked: boolean; o
     </View>
   );
   if (!onToggle) return box;
-  // a 44px target without moving anything around it (web has no hitSlop)
+  // a 48px target without moving anything around it (web has no hitSlop)
   const extra = (Control - size) / 2;
   return (
     <Pressable onPress={onToggle} style={{ padding: extra, margin: -extra }} accessibilityRole="checkbox" accessibilityState={{ checked }}>

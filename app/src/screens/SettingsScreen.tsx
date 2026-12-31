@@ -212,12 +212,12 @@ export function SettingsScreen() {
 
       <SupplementsManager />
 
-      <Card style={{ marginTop: 24 }}>
+      <View style={{ marginTop: 24 }}>
         <SectionLabel style={{ marginBottom: 12 }}>Data</SectionLabel>
-        <Button variant="ghost" full onPress={reset}>
+        <Button variant="danger" full onPress={reset}>
           Erase everything & start over
         </Button>
-      </Card>
+      </View>
 
       <CalorieCalculator
         visible={calcOpen}

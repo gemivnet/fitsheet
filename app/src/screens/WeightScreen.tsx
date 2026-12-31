@@ -5,12 +5,12 @@ import { Image, Pressable, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, EmptyState, Icon, NumberPad, ProgressBar, Screen, SectionLabel, SegmentedControl, Sheet, T, useNumberField, WeightChart, type WeightPoint, LinkButton, Tag } from '../components';
+import { Button, Card, Hero, Icon, NumberPad, ProgressBar, Screen, SectionLabel, SegmentedControl, Sheet, T, useNumberField, WeightChart, type WeightPoint, LinkButton, Tag } from '../components';
 import { api, fileUrl, type WeightEntry } from '../lib/api';
 import { confirmAction } from '../lib/dialog';
 import { addDaysStr, prettyDate, todayStr } from '../lib/date';
 import { fmtWeight, fromDisplayWeight, type Units } from '../lib/units';
-import { FontSize, Media, PHONE, Radius, useTheme } from '../theme';
+import { FontSize, Media, Radius, useTheme } from '../theme';
 import type { WeightStackParams } from '../navigation/types';
 
 const RANGE_DAYS: Record<string, number> = { '1M': 30, '3M': 90, '6M': 180, All: 100000 };
@@ -40,7 +40,8 @@ export function WeightScreen() {
     .filter((e) => e.entry_date >= cutoff || range === 'All')
     .map((e, i) => ({ x: i, raw: e.weight_lb, trend: e.trend_lb ?? e.weight_lb, date: e.entry_date }));
   const g = goal.data;
-  const hero = useWindowDimensions().width <= PHONE ? FontSize.heroPhone : FontSize.hero;
+  // the hero figure scales with its card, as .ss-hero-value does
+  const figure = Math.round(Math.max(FontSize.hero, Math.min(96, Math.min(useWindowDimensions().width, 600) * 0.09 + 28)));
   const [editing, setEditing] = useState<WeightEntry | null>(null);
   const recent = [...all].reverse().slice(0, 10);
 
@@ -56,30 +57,34 @@ export function WeightScreen() {
 
   return (
     <Screen>
-      <View style={{ marginTop: 12, marginBottom: 18 }}>
-        <SectionLabel>Trend weight</SectionLabel>
-        {g?.current_trend != null ? (
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 4 }}>
-            <T num w={700} size={hero} style={{ lineHeight: hero + 4 }}>
-              {fmtWeight(g.current_trend, units)}
-            </T>
-            <T w={700} size={18} color={t.ink2} style={{ marginBottom: 6 }}>
-              {units}
-            </T>
+      {g?.current_trend != null ? (
+        <Hero style={{ marginTop: 12, marginBottom: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <SectionLabel>Trend weight</SectionLabel>
             {g.lost != null && g.lost > 0 ? (
-              <View style={{ marginLeft: 'auto', marginBottom: 8 }}>
-                <Tag tone="good" icon="trend">
-                  −{fmtWeight(g.lost, units)} {units}
-                </Tag>
-              </View>
+              <Tag tone="good" icon="trend">
+                −{fmtWeight(g.lost, units)} {units}
+              </Tag>
             ) : null}
           </View>
-        ) : (
-          <T w={600} size={15} color={t.ink2} style={{ marginTop: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+            <T num w={700} size={figure} style={{ lineHeight: figure + 8, letterSpacing: -2 }}>
+              {fmtWeight(g.current_trend, units)}
+            </T>
+            <T w={700} size={18}>
+              {units}
+            </T>
+          </View>
+          {g.pct != null ? <GoalProgress pct={g.pct} lost={g.lost} remaining={g.remaining} units={units} /> : null}
+        </Hero>
+      ) : (
+        <View style={{ marginTop: 12, marginBottom: 16 }}>
+          <SectionLabel>Trend weight</SectionLabel>
+          <T size={15} color={t.ink2} style={{ marginTop: 6 }}>
             No weigh-ins yet.
           </T>
-        )}
-      </View>
+        </View>
+      )}
 
       {pts.length >= 2 ? (
         <Card pad={20} style={{ marginBottom: 16 }}>
@@ -89,30 +94,10 @@ export function WeightScreen() {
           <WeightChart data={pts} goal={g?.target ?? undefined} height={210} fmtY={(lb) => fmtWeight(lb, units, 0)} />
         </Card>
       ) : (
-        <Card style={{ marginBottom: 16 }}>
-          <EmptyState icon="weight" title="Start your trend" body="Log a few weigh-ins and your smoothed trend line will appear here." />
-        </Card>
+        <T size={13} color={t.muted} style={{ marginBottom: 16 }}>
+          Log a few weigh-ins and your smoothed trend line will appear here.
+        </T>
       )}
-
-      {g?.pct != null ? (
-        <Card pad={20} style={{ marginBottom: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <SectionLabel>Goal progress</SectionLabel>
-            <T w={700} size={13} color={t.ink2}>
-              {g.pct}% there
-            </T>
-          </View>
-          <ProgressBar value={g.pct} max={100} height={14} />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
-            <T num w={600} size={13} color={t.ink2}>
-              {g.lost != null ? `${fmtWeight(g.lost, units)} ${units} lost` : '—'}
-            </T>
-            <T num w={600} size={13} color={t.muted}>
-              {g.remaining != null ? `${fmtWeight(g.remaining, units)} ${units} to go` : '—'}
-            </T>
-          </View>
-        </Card>
-      ) : null}
 
       {/* recent weigh-ins — tap one to fix a typo or remove it */}
       {recent.length ? (
@@ -173,6 +158,30 @@ export function WeightScreen() {
         Log weight
       </Button>
     </Screen>
+  );
+}
+
+// How far along the goal is. Sits on the hero, under the figure it belongs to.
+function GoalProgress({ pct, lost, remaining, units }: { pct: number; lost: number | null; remaining: number | null; units: Units }) {
+  const t = useTheme();
+  return (
+    <View style={{ marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+        <SectionLabel>Goal progress</SectionLabel>
+        <T w={700} size={13} color={t.ink2}>
+          {pct}% there
+        </T>
+      </View>
+      <ProgressBar value={pct} max={100} height={12} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+        <T num w={600} size={13} color={t.ink2}>
+          {lost != null ? `${fmtWeight(lost, units)} ${units} lost` : '—'}
+        </T>
+        <T num w={600} size={13} color={t.muted}>
+          {remaining != null ? `${fmtWeight(remaining, units)} ${units} to go` : '—'}
+        </T>
+      </View>
+    </View>
   );
 }
 

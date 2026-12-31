@@ -150,7 +150,7 @@ export function CalorieCalculator({
       )}
 
       {empGoal != null ? (
-        <View style={{ padding: 16, borderRadius: Radius.field, borderWidth: 1, borderColor: t.line }}>
+        <View style={{ padding: 16, borderRadius: Radius.field, backgroundColor: t.sunken }}>
           <T w={600} size={13} color={t.ink2}>
             From your own data: maintenance ≈ <T num w={700} size={13}>{emp}</T> kcal
           </T>

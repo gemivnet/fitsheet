@@ -65,7 +65,7 @@ export function CelebrationModal({
         <Card pad={0} style={[{ width: '100%', maxWidth: 440, overflow: 'hidden' }, t.shadowFloat]}>
           <Confetti />
           <View style={{ paddingTop: 40, paddingBottom: 30, paddingHorizontal: 34, alignItems: 'center' }}>
-            <View style={{ width: 96, height: 96, marginBottom: 18, borderRadius: 999, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 96, height: 96, marginBottom: 18, borderRadius: Radius.card, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
               <T num w={700} size={FontSize.heroPhone} color={t.accentInk}>
                 {kpi}
               </T>

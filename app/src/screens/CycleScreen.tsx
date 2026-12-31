@@ -65,16 +65,12 @@ export function CycleScreen() {
     <Screen>
       <ScreenHeader title="Cycle" onBack={() => nav.goBack()} />
 
-      <Card pad={18} style={{ marginBottom: 14 }}>
-        {!s || s.reason ? (
-          <>
-            <SectionLabel>Predictions</SectionLabel>
-            <T w={600} size={15} style={{ marginTop: 8, lineHeight: 22 }}>
-              Log a few periods (or import your history) and predictions will appear here — next expected start, average cycle, the works.
-            </T>
-          </>
-        ) : (
-          <>
+      {!s || s.reason ? (
+        <T size={15} color={t.ink2} style={{ marginBottom: 14, lineHeight: 22 }}>
+          Log a few periods (or import your history) and predictions will appear here — next expected start, average cycle, the works.
+        </T>
+      ) : (
+        <Card pad={18} style={{ marginBottom: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
               <SectionLabel>Predictions</SectionLabel>
               {s.confidence ? (
@@ -101,9 +97,8 @@ export function CycleScreen() {
               <Stat label="Avg period" value={s.avg_duration_days != null ? `${s.avg_duration_days} days` : '—'} />
               {s.concern_date && !s.open_entry ? <Stat label="Check-in date" value={prettyDate(s.concern_date)} hint="when it'd count as late" /> : null}
             </View>
-          </>
-        )}
-      </Card>
+        </Card>
+      )}
 
       {chartPoints.length >= 3 ? (
         <Card pad={18} style={{ marginBottom: 14 }}>

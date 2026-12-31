@@ -2,7 +2,7 @@
 
 A personal, mobile-first fitness companion — **calorie + weight tracking, workouts, walks, recipes,
 notes, and a nerdy analytics tab.** Part of the `*sheet` family. Designed "Warm & encouraging"
-(soft coral/peach, the [Stylesheet](https://github.com/gemivnet/stylesheet) design system, celebratory milestones). One user, no login.
+(the [Stylesheet](https://github.com/gemivnet/stylesheet) 2.0 design system with its coral accent at touch density, light and dark following the device, celebratory milestones). One user, no login.
 
 > Built to be iterated on with Claude Code by a non-technical owner — see **[CLAUDE.md](CLAUDE.md)**.
 

@@ -95,9 +95,7 @@ function Workouts() {
       {current.length ? (
         current.map((w) => <WorkoutCard key={w.id} w={w} onComplete={() => complete.mutate(w.id)} onRemove={() => remove.mutate(w.id)} onEdit={() => setEditing(w)} />)
       ) : !overdue.length ? (
-        <Card style={{ marginBottom: 14 }}>
-          <EmptyState icon="activity" title="Plan your week" body="Add a workout with a link to follow, then check it off when you're done." />
-        </Card>
+        <EmptyState icon="activity" title="Plan your week" body="Add a workout with a link to follow, then check it off when you're done." />
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
@@ -258,14 +256,16 @@ function Walks() {
     <View>
       <SectionLabel style={{ marginBottom: 10 }}>Tap to log a walk</SectionLabel>
       <View style={{ gap: 10, marginBottom: 20 }}>
-        {presets.data?.map((p) => {
+        {presets.data?.length ? (
+        <Card pad={6}>
+        {presets.data.map((p, i) => {
           const { miles, minutes } = presetMetrics(p);
           const kcal = estWalkKcal({ miles, minutes, weightLb });
           return (
             <Pressable
               key={p.id}
               onPress={() => quick.mutate(p)}
-              style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: Radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }, t.shadowCard]}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderBottomWidth: i === presets.data!.length - 1 ? 0 : 1, borderBottomColor: t.line }}
             >
               <View style={{ width: 44, height: 44, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="walk" size={24} color={t.ink2} />
@@ -278,12 +278,14 @@ function Walks() {
                   {[miles != null ? `${miles} mi` : null, minutes != null ? `~${minutes} min` : null, kcal > 0 ? `~${kcal} kcal` : null].filter(Boolean).join(' · ') || 'tap to log'}
                 </T>
               </View>
-              <View style={{ width: 36, height: 36, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 36, height: 36, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="plus" size={20} color={t.ink} />
               </View>
             </Pressable>
           );
         })}
+        </Card>
+        ) : null}
         <LinkButton icon="plus" onPress={() => setManual(true)} style={{ alignSelf: 'center' }}>
           Log a different walk
         </LinkButton>

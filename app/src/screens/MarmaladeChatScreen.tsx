@@ -196,7 +196,7 @@ export function MarmaladeChatScreen() {
 function ActionConfirm({ label, cta, busy, onConfirm, onCancel }: { label: string; cta: string; busy: boolean; onConfirm: () => void; onCancel: () => void }) {
   const t = useTheme();
   return (
-    <View style={[{ backgroundColor: t.surface, borderRadius: Radius.card, borderWidth: 1, borderColor: t.line, padding: 12 }, t.shadowCard]}>
+    <View style={[{ backgroundColor: t.surface, borderRadius: Radius.card, padding: 12 }, t.shadowCard]}>
       <T w={700} size={13} numberOfLines={2} style={{ marginBottom: 10 }}>
         {label}
       </T>
@@ -221,10 +221,9 @@ function Bubble({ role, text, thinking }: { role: 'user' | 'assistant'; text: st
     <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start' }}>
       <View
         style={{
+          ...(mine ? null : t.shadowCard),
           maxWidth: '82%',
           backgroundColor: mine ? t.accentSoft : t.surface,
-          borderWidth: 1,
-          borderColor: mine ? t.accentSoft : t.line,
           borderRadius: Radius.card,
           borderBottomRightRadius: mine ? 4 : Radius.card,
           borderBottomLeftRadius: mine ? Radius.card : 4,

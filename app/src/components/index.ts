@@ -3,6 +3,7 @@ export { Icon, ICONS, type IconName } from './Icon';
 export {
   T,
   Card,
+  Hero,
   SectionLabel,
   Button,
   Chip,

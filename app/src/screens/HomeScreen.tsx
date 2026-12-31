@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { applyNumberKey, BankLine, Button, CalorieRing, Card, CelebrationModal, Checkbox, Icon, MacroBar, NumberPad, ProgressBar, Screen, SectionLabel, Sheet, showToast, SuggestMealSheet, T, FieldLabel, IconButton, LinkButton, Tag } from '../components';
+import { applyNumberKey, BankLine, Button, CalorieRing, Card, Hero, CelebrationModal, Checkbox, Icon, MacroBar, NumberPad, ProgressBar, Screen, SectionLabel, Sheet, showToast, SuggestMealSheet, T, FieldLabel, IconButton, LinkButton, Tag } from '../components';
 import { api, type DashboardCycle, type Suggestion, type SupplementToday, type UsualMeal } from '../lib/api';
 import { CYCLE_END_LOGGED, CYCLE_SKIPPED, CYCLE_START_LOGGED, DAY_UNDER_GOAL, FIRST_LOG_OF_DAY, pick, WORKOUT_DONE } from '../lib/encouragement';
 import { markNudgeSeen, nudgeSeenToday } from '../lib/nudges';
@@ -108,16 +108,14 @@ export function HomeScreen() {
               Hi, {s.display_name}
             </T>
           </View>
-          <View style={[{ width: 50, height: 50, borderRadius: Radius.full, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }, t.shadowCard]}>
-            <Icon name="bell" size={24} color={t.ink2} />
-          </View>
+          <Icon name="bell" size={24} color={t.ink2} />
         </View>
 
         {/* Once the day's recap is ready it's the exclusive top card; otherwise the check-in + usual meal show. */}
         {recap.data?.note ? (
           <Card pad={18} style={{ marginBottom: 16 }}>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-              <View style={{ width: 30, height: 30, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 30, height: 30, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="trend" size={16} color={t.ink2} />
               </View>
               <View style={{ flex: 1 }}>
@@ -142,20 +140,20 @@ export function HomeScreen() {
         {d.cycle ? <CyclePromptCard cycle={d.cycle} /> : null}
 
         {/* today's calories */}
-        <Card pad={24} style={{ marginBottom: 16 }}>
+        <Hero style={{ marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
             <SectionLabel>Today&rsquo;s calories</SectionLabel>
             <Tag tone={over ? 'warn' : 'good'} icon={over ? 'flame' : 'check'}>
               {over ? 'A bit over today' : 'On track'}
             </Tag>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 26 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
             <CalorieRing consumed={today.totals.kcal} goal={target} size={200} />
             <View style={{ flex: 1, gap: 14 }}>
               <Stat label="Eaten" value={Math.round(today.totals.kcal)} />
-              <View style={{ height: 1, backgroundColor: t.line }} />
+              <Divider />
               <Stat label={banking ? 'Today’s target' : 'Goal'} value={target} />
-              <View style={{ height: 1, backgroundColor: t.line }} />
+              <Divider />
               <Stat label="Left" value={remaining} muted />
             </View>
           </View>
@@ -165,7 +163,7 @@ export function HomeScreen() {
             <MacroBar label="Fat" value={Math.round(today.totals.fat)} goal={s.fat_goal_g} varName="fat" />
           </View>
           {banking && (today.bank_week !== 0 || today.bank_snoozed) ? <BankLine day={today} onSnooze={(on) => snooze.mutate(on)} /> : null}
-        </Card>
+        </Hero>
 
         {/* AI decision help — only when there's a meaningful budget left */}
         {remaining > 150 ? (
@@ -232,11 +230,11 @@ export function HomeScreen() {
         <SupplementsCard />
 
         {/* weight goal + workout */}
-        <View style={{ flexDirection: 'row', gap: 16 }}>
-          <Card pad={20} style={{ flex: 1 }}>
+        {/* side by side only when both are cards; a lone link or line takes its own row */}
+        <View style={goal.current_trend != null && d.workout ? { flexDirection: 'row', gap: 16 } : { gap: 12 }}>
+          {goal.current_trend != null ? (
+          <Card pad={20} style={d.workout ? { flex: 1 } : null}>
             <SectionLabel style={{ marginBottom: 14 }}>Weight goal</SectionLabel>
-            {goal.current_trend != null ? (
-              <>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 4 }}>
                   <T num w={700} size={32}>
                     {fmtWeight(goal.current_trend, s.units)}
@@ -264,56 +262,58 @@ export function HomeScreen() {
                 ) : (
                   <T w={600} size={13} color={t.muted}>Set a target in Settings to track progress.</T>
                 )}
-              </>
-            ) : (
+          </Card>
+          ) : (
+            <View>
               <LinkButton onPress={() => nav.navigate('Weight', { screen: 'LogWeight' })} style={{ alignSelf: 'flex-start' }}>
                 Log your first weight to start tracking →
               </LinkButton>
-            )}
-          </Card>
+            </View>
+          )}
 
           {(() => {
             // the dashboard surfaces the next upcoming workout (today OR tomorrow) — label it by its
             // real day so a workout planned for tomorrow doesn't read as today's.
             const tomorrow = d.workout?.scheduled_date === addDaysStr(todayStr(), 1);
-            return (
-              <Card pad={20} style={{ flex: 1 }}>
-                <SectionLabel style={{ marginBottom: 14 }}>{tomorrow ? 'Tomorrow’s workout' : 'Today’s workout'}</SectionLabel>
-                {d.workout ? (
-                  <>
-                    <T w={700} size={18} style={{ marginBottom: 4 }} numberOfLines={2}>
-                      {d.workout.title}
-                    </T>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 }}>
-                      <Icon name="activity" size={15} color={t.ink2} />
-                      <T w={600} size={13} color={t.ink2}>
-                        {tomorrow ? 'Tomorrow' : d.workout.planned_minutes ? `${d.workout.planned_minutes} min` : 'Workout'}
-                        {tomorrow && d.workout.planned_minutes ? ` · ${d.workout.planned_minutes} min` : ''}
-                      </T>
-                    </View>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
-                      {d.workout.external_url ? (
-                        <View style={{ flexGrow: 1, minWidth: 110 }}>
-                          <Button variant="soft" icon="link" size="sm" full onPress={() => openUrl(d.workout!.external_url)}>
-                            Open
-                          </Button>
-                        </View>
-                      ) : null}
-                      {/* don't let a future workout be marked done from Home */}
-                      {!tomorrow ? (
-                        <View style={{ flexGrow: 1, minWidth: 110 }}>
-                          <Button variant="success" icon="check" size="sm" full onPress={() => complete.mutate(d.workout!.id)}>
-                            Done
-                          </Button>
-                        </View>
-                      ) : null}
-                    </View>
-                  </>
-                ) : (
-                  <T w={600} size={13} color={t.muted} style={{ paddingVertical: 8 }}>
+            if (!d.workout) {
+              return (
+                <View>
+                  <T size={13} color={t.muted}>
                     No workout planned today. Rest up or add one in Activity.
                   </T>
-                )}
+                </View>
+              );
+            }
+            return (
+              <Card pad={20} style={goal.current_trend != null ? { flex: 1 } : null}>
+                <SectionLabel style={{ marginBottom: 14 }}>{tomorrow ? 'Tomorrow’s workout' : 'Today’s workout'}</SectionLabel>
+                <T w={700} size={18} style={{ marginBottom: 4 }} numberOfLines={2}>
+                  {d.workout.title}
+                </T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 }}>
+                  <Icon name="activity" size={15} color={t.ink2} />
+                  <T w={600} size={13} color={t.ink2}>
+                    {tomorrow ? 'Tomorrow' : d.workout.planned_minutes ? `${d.workout.planned_minutes} min` : 'Workout'}
+                    {tomorrow && d.workout.planned_minutes ? ` · ${d.workout.planned_minutes} min` : ''}
+                  </T>
+                </View>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
+                  {d.workout.external_url ? (
+                    <View style={{ flexGrow: 1, minWidth: 110 }}>
+                      <Button variant="soft" icon="link" size="sm" full onPress={() => openUrl(d.workout!.external_url)}>
+                        Open
+                      </Button>
+                    </View>
+                  ) : null}
+                  {/* don't let a future workout be marked done from Home */}
+                  {!tomorrow ? (
+                    <View style={{ flexGrow: 1, minWidth: 110 }}>
+                      <Button variant="success" icon="check" size="sm" full onPress={() => complete.mutate(d.workout!.id)}>
+                        Done
+                      </Button>
+                    </View>
+                  ) : null}
+                </View>
               </Card>
             );
           })()}
@@ -393,7 +393,7 @@ function CheckinCard() {
   return (
     <Card pad={18} style={{ marginBottom: 16 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-        <View style={{ width: 30, height: 30, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 30, height: 30, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="star" size={16} color={t.ink2} fill={t.ink2} />
         </View>
         <T w={600} size={15} style={{ flex: 1, lineHeight: 22 }}>
@@ -655,6 +655,11 @@ function UsualMealSheet({ visible, meal, onClose, onLog }: { visible: boolean; m
       </Button>
     </Sheet>
   );
+}
+
+/** A hairline that takes its color from the card it is on. */
+function Divider() {
+  return <View style={{ height: 1, backgroundColor: useTheme().line }} />;
 }
 
 function greeting(): string {

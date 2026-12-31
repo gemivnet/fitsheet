@@ -88,7 +88,7 @@ export function Sheet({
         <Pressable style={{ flex: 1, backgroundColor: Media.scrim }} onPress={onClose} />
         <View
           style={[
-            { backgroundColor: t.surface, borderTopLeftRadius: Radius.card, borderTopRightRadius: Radius.card, borderTopWidth: 1, borderColor: t.line, paddingHorizontal: Space[5], paddingTop: Space[3], paddingBottom: Space[6], maxHeight: '88%' },
+            { backgroundColor: t.surface, borderTopLeftRadius: Radius.card, borderTopRightRadius: Radius.card, paddingHorizontal: Space[5], paddingTop: Space[3], paddingBottom: Space[6], maxHeight: '88%' },
             t.shadowFloat,
           ]}
         >

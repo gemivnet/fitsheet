@@ -1,4 +1,4 @@
-// theme.ts — the look comes from Stylesheet (gemivnet/stylesheet): Soft style, coral accent.
+// theme.ts — the look comes from Stylesheet (gemivnet/stylesheet): coral accent, touch density.
 // Every color, radius, shadow, space and type size is read from the package's tokens.json, the same
 // file the web page's CSS is built from. Light and dark follow the device.
 
@@ -13,10 +13,10 @@ const ACCENT = 'coral';
 const px = (list: { name: string; value: string }[], name: string): number => parseInt(list.find((t) => t.name === name)!.value, 10);
 
 function color(mode: ThemeMode, name: string): string {
-  return tokens.color.tokens.find((t) => t.name === name)!.value[`soft-${mode}`];
+  return tokens.color.tokens.find((t) => t.name === name)!.value[mode];
 }
 function shadow(mode: ThemeMode, name: string): ViewStyle {
-  return { boxShadow: tokens.shadow.tokens.find((t) => t.name === name)!.value[`soft-${mode}`] };
+  return { boxShadow: tokens.shadow.tokens.find((t) => t.name === name)!.value[mode] };
 }
 /** `percent` of `a` over `b`, both #rrggbb. React Native has no color-mix(). */
 function mix(a: string, b: string, percent: number): string {
@@ -31,8 +31,11 @@ function build(mode: ThemeMode) {
   const accentInk = c(`accent-ink-${ACCENT}`);
   return {
     mode,
-    page: c('page'),
+    inHero: false,
+    page: mix(accentInk, c('page'), 2.5), // the ground: the page with a trace of the accent
     surface,
+    raised: mode === 'dark' ? mix(c('ink'), surface, 9) : surface, // every quiet button
+    hero: c(`hero-${ACCENT}`), // fills the one hero card
     sunken: c('sunken'),
     line: c('line'), // decoration only
     lineStrong: c('line-strong'), // the edge of anything you can press or type in
@@ -57,6 +60,7 @@ function build(mode: ThemeMode) {
     dataGreen: c('data-green'),
     dataPink: c('data-pink'),
     dataNeutral: c('data-neutral'),
+    shadowControl: shadow(mode, 'shadow-control'), // quiet buttons
     shadowCard: shadow(mode, 'shadow-card'),
     shadowFloat: shadow(mode, 'shadow-float'), // only for things over the page
   };
@@ -66,6 +70,36 @@ export type Theme = ReturnType<typeof build>;
 
 export const lightTheme: Theme = build('light');
 export const darkTheme: Theme = build('dark');
+
+/** Inside the hero card every part takes its colors from the hero fill (as .ss-hero does). */
+function onHero(base: Theme): Theme {
+  const fg = tokens.color.tokens.find((t) => t.name === `on-hero-${ACCENT}`)!.value[base.mode];
+  const bg = base.hero;
+  const soft = mix(fg, bg, 84);
+  const raised = mix(fg, bg, 12);
+  return {
+    ...base,
+    inHero: true,
+    surface: bg,
+    raised,
+    sunken: mix(fg, bg, 18),
+    line: mix(fg, bg, 25),
+    lineStrong: soft,
+    ink: fg,
+    ink2: soft,
+    muted: soft,
+    accent: fg,
+    onAccent: bg,
+    accentInk: fg,
+    accentSoft: raised,
+    goodInk: fg,
+    warnInk: fg,
+    dataOrange: mix(fg, bg, 55), // past a limit: orange would vanish on coral; the words say it too
+    shadowControl: {},
+  };
+}
+const lightHero = onHero(lightTheme);
+const darkHero = onHero(darkTheme);
 
 /** Camera views and photos are not themed surfaces. */
 export const Media = { bg: '#000', fg: '#fff', scrim: 'rgba(0,0,0,0.45)' } as const;
@@ -96,9 +130,9 @@ export const FontSize = {
 const sp = (n: number) => px(tokens.spacing.tokens, `space-${n}`);
 export const Space = { 1: sp(1), 2: sp(2), 3: sp(3), 4: sp(4), 5: sp(5), 6: sp(6), 7: sp(7) } as const;
 export const Radius = {
-  box: px(tokens.radius.tokens, 'radius-sm'), // checkboxes
-  field: px(tokens.radius.tokens, 'radius-xl'),
-  card: px(tokens.radius.tokens, 'radius-2xl'),
+  box: px(tokens.radius.tokens, 'radius-sm'), // checkboxes and tags
+  field: px(tokens.radius.tokens, 'radius-lg'), // controls and fields at touch size
+  card: px(tokens.radius.tokens, 'radius-xl'),
   full: px(tokens.radius.tokens, 'radius-full'),
 } as const;
 export const Control = px(tokens.size.tokens, 'control-lg');
@@ -117,4 +151,10 @@ export function ThemeProvider({ children, mode }: { children: React.ReactNode; m
   const resolved: ThemeMode = mode ?? (sys === 'dark' ? 'dark' : 'light');
   const theme = resolved === 'dark' ? darkTheme : lightTheme;
   return React.createElement(ThemeCtx.Provider, { value: theme }, children);
+}
+
+/** Gives everything inside it the hero colors. Used by the Hero card only. */
+export function HeroScope({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  return React.createElement(ThemeCtx.Provider, { value: t.mode === 'dark' ? darkHero : lightHero }, children);
 }

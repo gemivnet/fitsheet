@@ -8,7 +8,7 @@ import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BankLine, Button, Card, Checkbox, Chip, FoodRow, Icon, NumberPad, ProgressBar, RoundBtn, Screen, SectionLabel, Sheet, showToast, T, useNumberField, IconButton, LinkButton } from '../components';
+import { BankLine, Button, Card, Hero, Checkbox, Chip, FoodRow, Icon, NumberPad, ProgressBar, RoundBtn, Screen, SectionLabel, Sheet, showToast, T, useNumberField, IconButton, LinkButton } from '../components';
 import { api, type LogEntry } from '../lib/api';
 import { confirmAction } from '../lib/dialog';
 import { addDaysStr, isToday, prettyDate, slotForNow, todayStr } from '../lib/date';
@@ -92,31 +92,19 @@ export function FoodDayScreen({ navigation }: Props) {
       </View>
 
       {/* total vs goal (goal adjusts for the weekly bank when banking is on) */}
-      <Card pad={20} style={{ marginBottom: 18 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
-            <T num w={700} size={32}>
-              {eaten}
-            </T>
-            <T w={700} size={15} color={t.muted}>
-              / {target} kcal
-            </T>
-          </View>
-          <T num w={700} size={15} color={remaining < 0 ? t.warnInk : t.ink2}>
-            {remaining} left
-          </T>
-        </View>
+      <Hero style={{ marginBottom: 16 }}>
+        <DayTotal eaten={eaten} target={target} remaining={remaining} />
         <ProgressBar value={eaten} max={target || 1} height={14} showOver />
         {banking && d && (d.bank_week !== 0 || d.bank_snoozed) ? <BankLine day={d} onSnooze={(on) => snooze.mutate(on)} /> : null}
-      </Card>
+      </Hero>
 
-      {SLOTS.map(({ key, label }) => {
+      <Card pad={18}>
+      {SLOTS.map(({ key, label }, si) => {
         const items = d?.slots?.[key] ?? [];
         const sub = Math.round(d?.slot_kcal?.[key] ?? 0);
         const done = !!d?.slots_complete?.[key];
         return (
-          <View key={key} style={{ marginBottom: 14 }}>
-            <Card pad={18}>
+          <View key={key} style={si ? { borderTopWidth: 1, borderTopColor: t.line, marginTop: 12, paddingTop: 12 } : null}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: items.length ? 6 : 0 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
                   <Checkbox checked={done} onToggle={() => mealComplete.mutate({ slot: key, on: !done })} />
@@ -157,10 +145,10 @@ export function FoodDayScreen({ navigation }: Props) {
                   </SwipeRow>
                 ))
               )}
-            </Card>
           </View>
         );
       })}
+      </Card>
 
       {itemCount > 0 ? (
         <T w={400} size={13} color={t.muted} style={{ textAlign: 'center', marginTop: 6 }}>
@@ -187,6 +175,26 @@ export function FoodDayScreen({ navigation }: Props) {
         onPress={() => openAdd(slotForNow())}
         style={[{ position: 'absolute', right: 22, bottom: 26 + insets.bottom }, t.shadowFloat]}
       />
+    </View>
+  );
+}
+
+// Its own component so it reads the hero's colors, not the screen's.
+function DayTotal({ eaten, target, remaining }: { eaten: number; target: number; remaining: number }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
+        <T num w={700} size={FontSize.hero}>
+          {eaten}
+        </T>
+        <T w={700} size={15} color={t.muted}>
+          / {target} kcal
+        </T>
+      </View>
+      <T num w={700} size={15} color={remaining < 0 ? t.warnInk : t.ink2}>
+        {remaining} left
+      </T>
     </View>
   );
 }

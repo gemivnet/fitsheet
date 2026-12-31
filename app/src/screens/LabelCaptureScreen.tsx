@@ -117,7 +117,7 @@ export function LabelCaptureScreen({ navigation, route }: Props) {
       {phase === 'capture' ? (
         <Card>
           <View style={{ alignItems: 'center', paddingVertical: 10 }}>
-            <View style={{ width: 72, height: 72, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+            <View style={{ width: 72, height: 72, borderRadius: Radius.card, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
               <Icon name="camera" size={32} color={t.ink2} />
             </View>
             <T w={700} size={18} style={{ marginBottom: 6 }}>
@@ -142,17 +142,15 @@ export function LabelCaptureScreen({ navigation, route }: Props) {
       ) : null}
 
       {phase === 'busy' ? (
-        <Card>
-          <T w={600} size={15} style={{ textAlign: 'center', paddingVertical: 24 }} color={t.ink2}>
-            Reading your label…
-          </T>
-        </Card>
+        <T w={600} size={15} style={{ textAlign: 'center', paddingVertical: 24 }} color={t.ink2}>
+          Reading your label…
+        </T>
       ) : null}
 
       {phase === 'form' ? (
         <View>
           {aiNote ? (
-            <View style={{ flexDirection: 'row', gap: 12, padding: 16, borderRadius: Radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.sunken, marginBottom: 16, alignItems: 'flex-start' }}>
+            <View style={{ flexDirection: 'row', gap: 12, padding: 16, borderRadius: Radius.field, backgroundColor: t.sunken, marginBottom: 16, alignItems: 'flex-start' }}>
               <Icon name="info" size={20} color={t.ink2} />
               <T size={13} style={{ flex: 1, lineHeight: 20 }}>
                 {aiNote}

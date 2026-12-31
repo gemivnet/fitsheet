@@ -76,11 +76,11 @@ export function LogWeightScreen({ navigation }: Props) {
       <TextField label={`Today's weight (${units})`} value={weight} onChangeText={setWeight} keyboardType="numeric" suffix={units} autoFocus />
       <TextField label="Note (optional)" value={note} onChangeText={setNote} placeholder="How are you feeling?" multiline />
 
-      <Pressable onPress={addPhoto} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.field, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, marginBottom: 20 }}>
+      <Pressable onPress={addPhoto} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.field, backgroundColor: t.raised, marginBottom: 20, ...t.shadowControl }}>
         {photoUri ? (
-          <Image source={{ uri: photoUri }} style={{ width: 48, height: 60, borderRadius: 10 }} />
+          <Image source={{ uri: photoUri }} style={{ width: 48, height: 60, borderRadius: Radius.box }} />
         ) : (
-          <View style={{ width: 48, height: 48, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 48, height: 48, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="camera" size={22} color={t.ink2} />
           </View>
         )}

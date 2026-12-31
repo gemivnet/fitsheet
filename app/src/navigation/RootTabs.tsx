@@ -2,11 +2,12 @@
 // native-stacks so their sub-screens push cleanly.
 
 import React from 'react';
+import { useWindowDimensions } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components';
-import { font, useTheme } from '../theme';
+import { Radius, font, useTheme } from '../theme';
 import {
   ActivityScreen,
   AddFoodScreen,
@@ -81,25 +82,37 @@ const Tab = createBottomTabNavigator<RootTabParams>();
 
 export function RootTabs() {
   const t = useTheme();
-  // Pad the tab bar by the bottom safe-area inset so the buttons clear the iOS home indicator
+  // Lift the bar by the bottom safe-area inset so the buttons clear the iOS home indicator
   // when the PWA runs full-screen from the home screen (otherwise they get clipped).
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: t.accentInk,
         tabBarInactiveTintColor: t.muted,
+        tabBarActiveBackgroundColor: t.accentSoft,
+        tabBarLabelPosition: 'below-icon',
+        // floats over the ground, no wider than the content, and takes 64px above the inset
         tabBarStyle: {
           backgroundColor: t.surface,
-          borderTopColor: t.line,
-          borderTopWidth: 1,
-          height: 64 + insets.bottom,
-          paddingBottom: insets.bottom + 6,
-          paddingTop: 6,
+          borderTopWidth: 0,
+          borderRadius: Radius.card,
+          width: Math.min(width, 600) - 16,
+          alignSelf: 'center',
+          height: 58,
+          paddingTop: 5,
+          paddingBottom: 5,
+          paddingHorizontal: 5,
+          overflow: 'visible',
+          marginBottom: insets.bottom + 6,
+          ...t.shadowFloat,
         },
-        tabBarLabelStyle: { ...font(500), fontSize: 12, lineHeight: 16 },
-        tabBarIcon: ({ color }) => <Icon name={TAB_ICON[route.name]} size={26} color={color} />,
+        tabBarItemStyle: { borderRadius: Radius.field, overflow: 'hidden', marginHorizontal: 2 },
+        tabBarIconStyle: { height: 22 },
+        tabBarLabelStyle: { ...font(500), fontSize: 13, lineHeight: 16 },
+        tabBarIcon: ({ color }) => <Icon name={TAB_ICON[route.name]} size={22} color={color} />,
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />

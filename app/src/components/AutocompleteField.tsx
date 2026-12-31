@@ -148,7 +148,7 @@ export function AutocompleteField({
           style={{ flex: 1, minWidth: 0, padding: 0, ...font(400), fontSize: FZ, color: t.ink, backgroundColor: 'transparent', outlineWidth: 0 }}
         />
         {suffix ? (
-          <Pressable onPress={accept} style={{ marginLeft: 8, marginRight: -13, marginVertical: -1, width: Control, height: Control, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accentSoft }}>
+          <Pressable onPress={accept} style={{ marginLeft: 8, marginRight: -13, marginVertical: -1, width: Control, height: Control, borderRadius: Radius.field, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accentSoft }}>
             <T w={700} size={13} color={t.accentInk}>
               ⇥
             </T>
@@ -156,7 +156,7 @@ export function AutocompleteField({
         ) : null}
       </View>
       {matches.length ? (
-        <View style={{ marginTop: 4, backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: Radius.field, overflow: 'hidden' }}>
+        <View style={[{ marginTop: 4, backgroundColor: t.surface, borderRadius: Radius.field, overflow: 'hidden' }, t.shadowFloat]}>
           {matches.map((c, i) => (
             <Pressable
               key={c}

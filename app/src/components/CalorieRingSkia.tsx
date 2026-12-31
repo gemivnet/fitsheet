@@ -57,7 +57,7 @@ export default function CalorieRingSkia({ consumed, goal, size = 230, stroke = 2
         <Path path={path} style="stroke" strokeWidth={stroke} color={trackColor} start={0} end={1} />
         {/* progress arc with a glow, rotated so it starts at the top */}
         <Path path={path} style="stroke" strokeWidth={stroke} strokeCap="round" start={0} end={end} color={ringColor} origin={vec(cx, cx)} transform={[{ rotate: -Math.PI / 2 }]}>
-          <BlurMask blur={blur} style="solid" />
+          {t.inHero ? null : <BlurMask blur={blur} style="solid" />}
         </Path>
       </Canvas>
       <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>

@@ -296,7 +296,7 @@ function ResultRow({ name, brand, kcal100, onPress }: { name: string; brand?: st
           kcal/100g
         </T>
       </View>
-      <View style={{ width: 38, height: 38, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 38, height: 38, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="plus" size={20} color={t.ink} />
       </View>
     </Pressable>
@@ -705,7 +705,7 @@ function SpeakTab({ slot, date, onDone }: { slot: string; date: string; onDone: 
         <Pressable
           onPress={onMic}
           style={[
-            { width: 96, height: 96, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: speech.listening ? t.ink : t.accent },
+            { width: 96, height: 96, borderRadius: Radius.card, alignItems: 'center', justifyContent: 'center', backgroundColor: speech.listening ? t.ink : t.accent },
             t.shadowCard,
           ]}
         >
@@ -996,7 +996,7 @@ function AmountSheet({
         <>
           <SectionLabel style={{ marginBottom: 6 }}>Size of one piece (remembered)</SectionLabel>
           <View
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingHorizontal: 12, borderRadius: Radius.field, marginBottom: 12, backgroundColor: field === 'piece' ? t.accentSoft : t.sunken, borderWidth: 1, borderColor: field === 'piece' ? t.accentInk : t.line }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingHorizontal: 12, borderRadius: Radius.field, marginBottom: 12, backgroundColor: field === 'piece' ? t.accentSoft : t.sunken }}
           >
             <T w={600} size={13} color={t.ink2}>
               1
@@ -1016,7 +1016,7 @@ function AmountSheet({
                 setField('piece');
                 setFresh(true);
               }}
-              style={{ minHeight: Control, justifyContent: 'center', paddingHorizontal: 14, borderRadius: Radius.full, backgroundColor: t.surface, borderWidth: 1, borderColor: field === 'piece' ? t.accentInk : t.lineStrong }}
+              style={{ minHeight: Control, justifyContent: 'center', paddingHorizontal: 14, borderRadius: Radius.field, backgroundColor: t.raised, ...(field === 'piece' ? { boxShadow: `inset 0 0 0 1.5px ${t.accentInk}` } : t.shadowControl) }}
             >
               <T w={700} size={15} color={field === 'piece' ? t.accentInk : t.ink}>
                 {pieceG != null ? `${trimNum(pieceG)} g` : 'set g'}

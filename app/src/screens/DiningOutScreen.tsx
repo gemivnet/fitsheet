@@ -319,7 +319,7 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
                         {Math.round((f.kcal_100g * (f.serving_g ?? 100)) / 100)} kcal
                       </T>
                     </View>
-                    <View style={{ width: 34, height: 34, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 34, height: 34, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name="plus" size={18} color={t.ink} />
                     </View>
                   </Pressable>
@@ -379,7 +379,7 @@ export function DiningOutTab({ slot, date, goDay }: { slot: string; date: string
                       </T>
                     </View>
                     <ConfidenceBadge confidence={it.confidence} />
-                    <View style={{ width: 34, height: 34, borderRadius: Radius.full, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 34, height: 34, borderRadius: Radius.field, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name="plus" size={18} color={t.ink} />
                     </View>
                   </Pressable>
@@ -579,7 +579,7 @@ function CustomizeSheet({ entry, onClose, onCommit }: { entry: TrayEntry | null;
         </View>
         {/* quantity stepper */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space[3] }}>
-          <Pressable onPress={() => setQty((n) => Math.max(1, n - 1))} style={{ width: Control, height: Control, borderRadius: Radius.full, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => setQty((n) => Math.max(1, n - 1))} style={{ width: Control, height: Control, borderRadius: Radius.field, backgroundColor: t.raised, ...t.shadowControl, alignItems: 'center', justifyContent: 'center' }}>
             <T w={700} size={FontSize.lead} color={t.ink2}>
               −
             </T>
@@ -587,7 +587,7 @@ function CustomizeSheet({ entry, onClose, onCommit }: { entry: TrayEntry | null;
           <T num w={700} size={FontSize.lead} style={{ minWidth: 22, textAlign: 'center' }}>
             {qty}
           </T>
-          <Pressable onPress={() => setQty((n) => n + 1)} style={{ width: Control, height: Control, borderRadius: Radius.full, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => setQty((n) => n + 1)} style={{ width: Control, height: Control, borderRadius: Radius.field, backgroundColor: t.raised, ...t.shadowControl, alignItems: 'center', justifyContent: 'center' }}>
             <T w={700} size={FontSize.lead} color={t.ink2}>
               +
             </T>

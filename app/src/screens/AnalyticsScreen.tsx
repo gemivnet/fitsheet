@@ -36,7 +36,7 @@ export function AnalyticsScreen() {
         </T>
       ) : (
         <>
-          <Card pad={18} style={{ marginBottom: 16 }}>
+          <View style={{ marginBottom: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <CatSprite size={30} />
               <T w={700} size={15}>
@@ -60,7 +60,7 @@ export function AnalyticsScreen() {
                 Not enough yet — keep logging and weighing in, and I’ll have more to say. 🐾
               </T>
             )}
-          </Card>
+          </View>
 
           {pts.length >= 2 ? (
             <Card pad={20} style={{ marginBottom: 16 }}>
@@ -85,14 +85,12 @@ export function AnalyticsScreen() {
               <WeightChart data={pts} goal={d.goal.target ?? undefined} height={190} fmtY={(lb) => fmtWeight(lb, units, 0)} />
             </Card>
           ) : (
-            <Card style={{ marginBottom: 16 }}>
-              <T w={600} color={t.muted} style={{ padding: 6 }}>
-                Log a couple weeks of weights and meals and this tab comes alive.
-              </T>
-            </Card>
+            <T color={t.muted} style={{ marginBottom: 16 }}>
+              Log a couple weeks of weights and meals and this tab comes alive.
+            </T>
           )}
 
-          <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+          <Card pad={18} style={{ flexDirection: 'row', gap: 16, marginBottom: 12 }}>
             <Metric
               label="Est. maintenance"
               topic="maintenance"
@@ -115,7 +113,7 @@ export function AnalyticsScreen() {
                   : 'log 3+ weigh-ins to see your pace'
               }
             />
-          </View>
+          </Card>
 
           {d.goal.eta_date ? (
             <Card pad={18} style={{ marginBottom: 12 }}>
@@ -185,7 +183,7 @@ function etaRange(g: { eta_weeks_low: number | null; eta_weeks_high: number | nu
 function Metric({ label, value, sub, topic }: { label: string; value: string; sub: string; topic?: InfoTopic }) {
   const t = useTheme();
   return (
-    <Card pad={18} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
         <SectionLabel>{label}</SectionLabel>
         {topic ? <InfoDot topic={topic} /> : null}
@@ -196,7 +194,7 @@ function Metric({ label, value, sub, topic }: { label: string; value: string; su
       <T w={600} size={13} color={t.muted} style={{ marginTop: 2 }}>
         {sub}
       </T>
-    </Card>
+    </View>
   );
 }
 

@@ -42,17 +42,18 @@ export function NumberPad({ onKey, keyHeight = 56 }: { onKey: (k: string) => voi
         <Pressable
           key={k}
           onPress={() => onKey(k)}
-          style={({ pressed }) => ({
-            width: '31.5%',
-            flexGrow: 1,
-            height: keyHeight,
-            borderRadius: Radius.field,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: pressed ? t.sunken : t.surface,
-            borderWidth: 1,
-            borderColor: t.lineStrong,
-          })}
+          style={({ pressed }) => [
+            {
+              width: '31.5%',
+              flexGrow: 1,
+              height: keyHeight,
+              borderRadius: Radius.field,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: pressed ? t.sunken : t.raised,
+            },
+            t.shadowControl,
+          ]}
         >
           {k === 'back' ? (
             <Icon name="chevL" size={22} color={t.ink2} />
