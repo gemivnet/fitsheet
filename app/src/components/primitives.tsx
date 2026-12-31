@@ -346,7 +346,8 @@ export function Toggle({ value, onValueChange }: { value: boolean; onValueChange
   const t = useTheme();
   // react-native-web paints the "on" thumb its own teal unless told otherwise
   const webOnly = Platform.OS === 'web' ? { activeThumbColor: t.surface } : null;
-  return <Switch value={value} onValueChange={onValueChange} trackColor={{ false: t.lineStrong, true: t.accentInk }} thumbColor={t.surface} {...webOnly} />;
+  const thumb = t.mode === 'dark' && !value ? t.ink : t.surface; // off in the dark: a card-colored thumb would vanish
+  return <Switch value={value} onValueChange={onValueChange} trackColor={{ false: t.lineStrong, true: t.accentInk }} thumbColor={thumb} {...webOnly} />;
 }
 
 // ── Meter (ss-meter): a value against a limit; past the limit is orange, after a gap ──

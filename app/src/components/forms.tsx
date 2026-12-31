@@ -103,7 +103,12 @@ export function Sheet({
               Close
             </LinkButton>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            style={{ marginHorizontal: -4 }} // room for the outlines, which a scroll view would cut off
+            contentContainerStyle={{ paddingHorizontal: 4 }}
+          >
             {children}
           </ScrollView>
         </View>

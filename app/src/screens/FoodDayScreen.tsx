@@ -13,7 +13,7 @@ import { api, type LogEntry } from '../lib/api';
 import { confirmAction } from '../lib/dialog';
 import { addDaysStr, isToday, prettyDate, slotForNow, todayStr } from '../lib/date';
 import { DAY_UNDER_GOAL, pick } from '../lib/encouragement';
-import { FontSize, useTheme } from '../theme';
+import { FontSize, Space, useTheme } from '../theme';
 import type { FoodStackParams } from '../navigation/types';
 
 const SLOTS: { key: string; label: string }[] = [
@@ -183,9 +183,9 @@ export function FoodDayScreen({ navigation }: Props) {
 function DayTotal({ eaten, target, remaining }: { eaten: number; target: number; remaining: number }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Space[3], alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
-        <T num w={700} size={FontSize.hero}>
+        <T num w={700} size={FontSize.heroPhone}>
           {eaten}
         </T>
         <T w={700} size={15} color={t.muted}>

@@ -1,7 +1,7 @@
 // HomeScreen.tsx — the live dashboard. Tap a favorite to log it; the ring fills + a toast confirms.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,6 +25,7 @@ const MEALS: { key: string; label: string }[] = [
 ];
 
 export function HomeScreen() {
+  const ring = Math.min(200, useWindowDimensions().width - 190); // the numbers beside it stay on one line on a narrow phone
   const t = useTheme();
   const nav = useNavigation<Nav>();
   const qc = useQueryClient();
@@ -148,7 +149,7 @@ export function HomeScreen() {
             </Tag>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
-            <CalorieRing consumed={today.totals.kcal} goal={target} size={200} />
+            <CalorieRing consumed={today.totals.kcal} goal={target} size={ring} />
             <View style={{ flex: 1, gap: 14 }}>
               <Stat label="Eaten" value={Math.round(today.totals.kcal)} />
               <Divider />
@@ -674,7 +675,7 @@ function Stat({ label, value, muted }: { label: string; value: number; muted?: b
   return (
     <View>
       <FieldLabel style={{ marginBottom: 0 }}>{label}</FieldLabel>
-      <T num w={700} size={FontSize.stat} color={muted ? t.ink2 : t.ink}>
+      <T num w={700} size={FontSize.stat} color={muted ? t.ink2 : t.ink} numberOfLines={1}>
         {value}
       </T>
     </View>

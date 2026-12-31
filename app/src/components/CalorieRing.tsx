@@ -27,7 +27,7 @@ export function CalorieRingSvg({ consumed, goal, size = 230, stroke = 20, label 
   const r = (size - stroke) / 2;
   const C = 2 * Math.PI * r;
   const remaining = goal - consumed;
-  const ringColor = over ? t.dataOrange : t.accentInk;
+  const ringColor = over && !t.inHero ? t.dataOrange : t.accentInk;
 
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {

@@ -45,7 +45,7 @@ export function ToastHost() {
 
   const error = toast?.kind === 'error';
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 84 + insets.bottom, /* above the bottom bar */ alignItems: 'center' }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 24 + insets.bottom, /* over the bottom bar: any higher and Undo covers the + on the Food day */ alignItems: 'center' }}>
       <AnimatePresence>
         {toast ? (
           <MotiView

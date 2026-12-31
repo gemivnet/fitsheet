@@ -24,7 +24,7 @@ export default function CalorieRingSkia({ consumed, goal, size = 230, stroke = 2
   const over = consumed > goal;
   const near = pct >= 0.9;
   const remaining = goal - consumed;
-  const ringColor = over ? t.dataOrange : t.accentInk;
+  const ringColor = over && !t.inHero ? t.dataOrange : t.accentInk;
   const cx = size / 2;
   const r = (size - stroke) / 2;
 

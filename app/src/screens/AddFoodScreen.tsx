@@ -176,7 +176,7 @@ export function AddFoodScreen({ navigation, route }: Props) {
         </View>
 
         {/* add modes, in order: find your foods → scan → describe → dining out → build a dish */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }} contentContainerStyle={{ gap: 8, paddingVertical: 3, paddingLeft: 2, paddingRight: 8 }}>
           {MODES.map((m) => {
             const on = tab === m.key;
             const act = () => setTab(m.key);
